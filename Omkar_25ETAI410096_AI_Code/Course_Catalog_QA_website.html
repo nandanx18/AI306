@@ -1,0 +1,1291 @@
+<title>Course Catalog Q&A</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky tab bar over one working column; the tool opens on a live, answered example.
+   Palette: cool paper grey, ink blue accent, teal for derived/ok, amber for refusals.
+   Type: IBM Plex Sans for text, IBM Plex Mono for course codes, facts and traces. */
+:root {
+  --bg: #F2F5F9; --surface: #FFFFFF; --surface2: #E8EDF4; --ink: #111C2B; --muted: #566579; --line: #D3DBE6;
+  --accent: #1D4F9F; --accent-ink: #FFFFFF; --accent-soft: #DCE8FA;
+  --teal: #12776A; --teal-soft: #D8F0EB; --amber: #A55A08; --amber-soft: #FBEBD3; --red: #B3261E; --red-soft: #FADDDA;
+  --code-bg: #EBEFF5; --core: #DCE8FA; --elective: #FBEBD3;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B121B; --surface: #131D2A; --surface2: #1B2837; --ink: #E6EDF6; --muted: #92A3B8; --line: #26364A;
+    --accent: #7DAEF5; --accent-ink: #0B121B; --accent-soft: #1C3150;
+    --teal: #4CC4AF; --teal-soft: #143A36; --amber: #F0AA50; --amber-soft: #3B2A12; --red: #F28B83; --red-soft: #411D1A;
+    --code-bg: #0A1119; --core: #1C3150; --elective: #3B2A12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B121B; --surface: #131D2A; --surface2: #1B2837; --ink: #E6EDF6; --muted: #92A3B8; --line: #26364A;
+  --accent: #7DAEF5; --accent-ink: #0B121B; --accent-soft: #1C3150;
+  --teal: #4CC4AF; --teal-soft: #143A36; --amber: #F0AA50; --amber-soft: #3B2A12; --red: #F28B83; --red-soft: #411D1A;
+  --code-bg: #0A1119; --core: #1C3150; --elective: #3B2A12; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1040px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top { padding-block: 28px 20px; display: grid; gap: 14px; }
+.top-row { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.eyebrow { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+h1 { font-size: clamp(26px, 4.4vw, 38px); }
+.lede { color: var(--muted); max-width: 66ch; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 12.5px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); }
+.badge b { color: var(--ink); font-weight: 500; }
+.theme { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; color: var(--muted); font-size: 13px; }
+.theme:hover { color: var(--ink); }
+
+/* tabs */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); }
+.tabbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 15; background: var(--surface); border-block: 1px solid var(--line); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tabs a { padding: 12px 16px; color: var(--muted); text-decoration: none; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+main { padding-block: 24px 56px; display: grid; gap: 24px; }
+.view[hidden] { display: none !important; }
+
+/* generic blocks */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.panel > h2 { font-size: 17px; margin-bottom: 4px; }
+.panel > .sub { color: var(--muted); margin-bottom: 14px; font-size: 14px; }
+.grid2 { display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 9px 18px; font-weight: 500; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.ghost:hover { background: var(--surface2); filter: none; }
+.pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 999px; }
+.pill.ok { background: var(--teal-soft); color: var(--teal); }
+.pill.warn { background: var(--amber-soft); color: var(--amber); }
+.pill.bad { background: var(--red-soft); color: var(--red); }
+.pill.info { background: var(--accent-soft); color: var(--accent); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tag { font-family: var(--mono); font-size: 12px; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+
+/* ask */
+.askbox { display: flex; gap: 10px; flex-wrap: wrap; }
+.askbox input[type=text] { flex: 1 1 280px; min-width: 0; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 10px 14px; font-size: 16px; }
+.askbox input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.chipgroups { display: grid; gap: 10px; margin-top: 16px; }
+.chipgroup { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; }
+.chipgroup > span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; min-width: 108px; }
+.chip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.answer { display: grid; gap: 14px; align-content: start; }
+.answer-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: 13px; }
+.answer-text { font-size: 18px; line-height: 1.45; overflow-wrap: anywhere; }
+.answer-text.refused { color: var(--amber); }
+.trace { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.label { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+.steps { display: grid; gap: 8px; }
+.step { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 14px; }
+@media (max-width: 560px) { .step { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.step > span:first-child { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.slot { font-family: var(--mono); font-size: 12.5px; border-radius: 4px; padding: 1px 6px; margin-inline: 1px; white-space: nowrap; }
+.slot.C { background: var(--accent-soft); color: var(--accent); }
+.slot.S { background: var(--teal-soft); color: var(--teal); }
+.slot.I { background: var(--amber-soft); color: var(--amber); }
+.history { display: grid; gap: 0; }
+.history button { text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 2px; cursor: pointer; display: grid; gap: 2px; }
+.history button:first-child { border-top: 0; }
+.history button:hover .hq { color: var(--accent); }
+.hq { font-weight: 500; }
+.ha { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+
+/* knowledge base */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); }
+.stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.stat span { color: var(--muted); font-size: 12.5px; }
+textarea.doc { width: 100%; min-height: 300px; resize: vertical; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; tab-size: 4; }
+.msgs { display: grid; gap: 4px; font-size: 13.5px; }
+.msgs .m { padding: 6px 10px; border-radius: 6px; font-family: var(--mono); font-size: 12.5px; }
+.msgs .m.e { background: var(--red-soft); color: var(--red); }
+.msgs .m.w { background: var(--amber-soft); color: var(--amber); }
+.msgs .m.g { background: var(--teal-soft); color: var(--teal); }
+.graphwrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+svg.graph { display: block; min-width: 860px; width: 100%; height: auto; }
+.graph .edge { stroke: var(--line); stroke-width: 1.2; fill: none; }
+.graph .edge.up { stroke: var(--accent); stroke-width: 1.8; }
+.graph .edge.down { stroke: var(--teal); stroke-width: 1.8; }
+.graph .edge.dim { opacity: 0.25; }
+.graph .node rect { stroke-width: 1; cursor: pointer; }
+.graph .node.core rect { fill: var(--core); stroke: var(--accent); }
+.graph .node.elective rect { fill: var(--elective); stroke: var(--amber); }
+.graph .node text { font-family: var(--mono); font-size: 11.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.graph .node.dim { opacity: 0.28; }
+.graph .node.sel rect { stroke-width: 2.6; }
+.graph .node.up rect { stroke: var(--accent); stroke-width: 2.2; }
+.graph .node.down rect { stroke: var(--teal); stroke-width: 2.2; }
+.graph .semlabel { font-size: 11px; fill: var(--muted); text-anchor: middle; font-family: var(--sans); letter-spacing: 0.05em; text-transform: uppercase; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+.cinfo { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14px; display: grid; gap: 6px; background: var(--surface); }
+.cinfo .row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; }
+@media (max-width: 560px) { .cinfo .row { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+.cinfo .row > span:first-child { color: var(--muted); }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.filters input, .filters select { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 7px 10px; font-size: 14px; }
+.filters input { flex: 1 1 200px; min-width: 0; }
+td.fact { font-family: var(--mono); font-size: 12.5px; overflow-wrap: anywhere; }
+
+/* rules, evaluation, about */
+.rule { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.rule:first-of-type { border-top: 0; }
+.rule .rid { font-family: var(--mono); font-weight: 500; color: var(--accent); }
+.rule .rdef { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.rule .rcnt { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.bars { display: grid; gap: 12px; }
+.barrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 44px; gap: 12px; align-items: center; font-size: 13.5px; }
+@media (max-width: 620px) { .barrow { grid-template-columns: minmax(0, 1fr) 44px; } .barrow .bl { grid-column: 1 / -1; } }
+.bl small { color: var(--muted); }
+.track { display: grid; gap: 3px; }
+.bar { height: 10px; border-radius: 3px; min-width: 2px; }
+.bar.full { background: var(--accent); }
+.bar.abl { background: var(--amber); }
+.bv { font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; line-height: 1; display: grid; gap: 3px; }
+.key { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
+.key i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.prose { display: grid; gap: 12px; max-width: 72ch; }
+.prose h3 { font-size: 15px; margin-top: 6px; }
+.prose ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.pstep { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--bg); font-size: 13.5px; display: grid; gap: 4px; align-content: start; }
+.pstep b { font-weight: 600; font-size: 14px; }
+.pstep span { color: var(--muted); }
+.runbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.foot { color: var(--muted); font-size: 13px; padding-block: 8px 28px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: no-preference) { .chip, .btn, .tabs a { transition: color .12s, border-color .12s, background .12s; } }
+.upload-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+.upload-row input[type=file] { max-width:100%; color:var(--muted); }
+.upload-note { color:var(--muted); font-size:13px; margin-top:8px; }
+</style>
+
+<div class="wrap top">
+  <div class="top-row">
+    <div style="display:grid;gap:8px;min-width:0">
+      <div class="eyebrow">AID201A Artificial Intelligence · Assignment 1</div>
+      <h1>Course Catalog Q&amp;A</h1>
+    </div>
+    <button class="theme" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+  </div>
+  <p class="lede">A document question answering system that turns a course catalog into a knowledge base and answers from it with rules, search and inference. It uses no NLP and no retrieval-augmented generation, and everything on this page runs in your browser.</p>
+  <div class="badges">
+    <span class="badge">Name: <b id="profileName">Enter your name</b></span>
+    <span class="badge">Register no. <b id="profileReg">Enter your register number</b></span>
+    <span class="badge">Ramaiah University of Applied Sciences</span>
+    <span class="badge">Academic year <b>2026–27</b></span><button class="theme" id="editProfile" type="button">Edit details</button>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Sections"><div class="wrap"><div class="tabs" id="tabs">
+  <a href="#ask">Ask</a><a href="#knowledge">Knowledge base</a><a href="#rules">Rules</a><a href="#evaluation">Evaluation</a><a href="#about">How it works</a>
+</div></div></nav>
+
+<main class="wrap">
+
+<!-- ============================ ASK ============================ -->
+<section class="view" id="v-ask" hidden>
+  <div style="display:grid;gap:24px">
+    <div class="panel">
+      <h2>Ask the catalog</h2>
+      <p class="sub">Questions are matched against a fixed set of 63 templates, so use the forms in the examples below. Anything else is refused, not guessed.</p>
+      <form class="askbox" id="askform">
+        <label for="q" class="label" style="width:100%;margin:0">Your question</label>
+        <input type="text" id="q" autocomplete="off" spellcheck="false" value="Is Chitra Das eligible for Machine Learning?">
+        <button class="btn" type="submit">Ask</button>
+      </form>
+      <div class="chipgroups" id="chips"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel answer" id="answer" aria-live="polite"></div>
+      <div style="display:grid;gap:24px;align-content:start;min-width:0">
+        <div class="panel" id="pipe"></div>
+        <div class="panel"><h2>Recent questions</h2><p class="sub">Select one to ask it again.</p><div class="history" id="history"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ KNOWLEDGE BASE ============================ -->
+<section class="view" id="v-knowledge" hidden>
+  <div style="display:grid;gap:24px">
+    <div class="panel">
+      <h2>Source document</h2>
+      <p class="sub">This is the text the knowledge base is built from. Edit it, then rebuild: the facts, the rules, the graph and the answers all follow the new text.</p>
+      <textarea class="doc" id="doc" spellcheck="false" aria-label="Source document"></textarea>
+      <div class="upload-row">
+        <label class="btn ghost" for="filePicker">Choose file</label>
+        <input id="filePicker" type="file" accept=".txt,.md,text/plain,text/markdown" aria-label="Choose a text document">
+        <button class="btn" id="uploadFile" type="button">Upload to workspace</button>
+      </div>
+      <p class="upload-note">Supported files: .txt and .md in the Course Catalog format. Uploaded files are saved in the project’s <b>uploads</b> folder.</p>
+      <div class="msgs" id="uploadMsg" style="margin-top:10px" aria-live="polite"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn" id="rebuild" type="button">Rebuild knowledge base</button>
+        <button class="btn ghost" id="reset" type="button">Restore sample document</button>
+      </div>
+      <div class="msgs" id="msgs" style="margin-top:14px" aria-live="polite"></div>
+    </div>
+
+    <div class="panel"><h2>Knowledge base size</h2><p class="sub">Base facts come straight from the document. Derived facts are produced by the rules.</p><div class="stats" id="stats"></div></div>
+
+    <div class="panel">
+      <h2>Prerequisite graph</h2>
+      <p class="sub">Read from the knowledge base, one column per semester. Select a course to see what it needs and what it leads to.</p>
+      <div class="graphwrap"><svg class="graph" id="graph" role="img" aria-label="Prerequisite graph by semester"></svg></div>
+      <div class="legend">
+        <span><i style="background:var(--core);border-color:var(--accent)"></i>Core</span>
+        <span><i style="background:var(--elective);border-color:var(--amber)"></i>Elective</span>
+        <span><i style="background:var(--accent)"></i>Prerequisite of the selected course</span>
+        <span><i style="background:var(--teal)"></i>Course it leads to</span>
+      </div>
+      <div class="cinfo" id="cinfo"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Fact browser</h2>
+      <p class="sub">Every fact in the knowledge base, with where it came from: a line of the document or the rule that derived it.</p>
+      <div class="filters">
+        <input type="search" id="fsearch" placeholder="Filter, for example AID202 or missing_all" aria-label="Filter facts">
+        <select id="fkind" aria-label="Fact origin"><option value="all">All facts</option><option value="base">Base facts</option><option value="derived">Derived facts</option></select>
+        <select id="fpred" aria-label="Predicate"><option value="">Any predicate</option></select>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Subject</th><th>Predicate</th><th>Object</th><th>Origin</th></tr></thead><tbody id="ftable"></tbody></table></div>
+      <p class="sub" id="fcount" style="margin:10px 0 0"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RULES ============================ -->
+<section class="view" id="v-rules" hidden>
+  <div style="display:grid;gap:24px">
+    <div class="panel">
+      <h2>Rule base</h2>
+      <p class="sub">Eight Horn rules in two strata, applied by forward chaining until no new fact appears. The count on the right is how many facts each rule produced for the current document. <span class="mono">not</span> is negation as failure.</p>
+      <div id="rulelist"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel prose">
+        <h2>Why two strata</h2>
+        <p>R5 and R6 negate only facts that come from the document, so they run first. R7 negates <span class="mono">missing_direct</span>, which R5 derives, so it runs in a second pass. That ordering keeps the meaning of <span class="mono">not</span> well defined.</p>
+        <p>The negation assumes the student record is complete: a course that is not listed as completed counts as not completed.</p>
+      </div>
+      <div class="panel prose">
+        <h2>Example: R7 for Chitra Das</h2>
+        <p>AID202 Machine Learning requires AID201A and MAT201. Neither is in Chitra Das’s record, so <span class="mono">missing_direct</span> holds for both, and <span class="mono">eligible_for(S003, AID202)</span> is never derived.</p>
+        <p>Ask “Is Chitra Das eligible for Machine Learning?” on the first tab to see this trace.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EVALUATION ============================ -->
+<section class="view" id="v-evaluation" hidden>
+  <div style="display:grid;gap:24px">
+    <div class="panel">
+      <h2>Results on 63 test questions</h2>
+      <p class="sub">Gold answers were worked out by hand from the document, apart from the code. These figures come from the Python implementation submitted with the report.</p>
+      <div class="stats" id="evstats"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Accuracy by question category</h2>
+      <p class="sub">Exact match, with and without the inference rules.</p>
+      <div class="key"><span><i style="background:var(--accent)"></i>Full system</span><span><i style="background:var(--amber)"></i>Inference switched off</span></div>
+      <div class="bars" id="bars"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Run the test set here</h2>
+      <p class="sub">This runs all 63 questions through the JavaScript version on this page and scores each answer against its gold answer. It also uses whatever document is currently loaded, so edit the document and the result changes.</p>
+      <div class="runbar"><button class="btn" id="run" type="button">Run all 63 questions</button><span id="runsum" aria-live="polite"></span></div>
+      <div class="scroll" id="runwrap" hidden>
+        <table><thead><tr><th>ID</th><th>Question</th><th>Expected</th><th>System answer</th><th>Result</th><th>Without inference</th></tr></thead><tbody id="runbody"></tbody></table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Scalability</h2>
+        <p class="sub">Forward chaining time on synthetic catalogs.</p>
+        <div class="scroll"><table><thead><tr><th class="num">Courses</th><th class="num">Base facts</th><th class="num">Derived</th><th class="num">Seconds</th></tr></thead><tbody id="scal"></tbody></table></div>
+      </div>
+      <div class="panel prose">
+        <h2>Limits</h2>
+        <ul>
+          <li>All six paraphrased questions written outside the template wording were refused. None was answered wrongly.</li>
+          <li>Naive forward chaining slows down on large catalogs.</li>
+          <li>The 100% in-scope score covers the supported question forms. The test set was written by the developer.</li>
+          <li>Documents must follow the block format shown on the Knowledge base tab.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABOUT ============================ -->
+<section class="view" id="v-about" hidden>
+  <div style="display:grid;gap:24px">
+    <div class="panel">
+      <h2>From document to answer</h2>
+      <p class="sub">The knowledge base is built once. Each question then goes through the same four steps.</p>
+      <div class="pipeline">
+        <div class="pstep"><b>1. Extract</b><span>Split the document into COURSE, STUDENT and POLICY blocks and turn each line into a subject, predicate, object fact with its line number.</span></div>
+        <div class="pstep"><b>2. Infer</b><span>Apply the eight rules until nothing new appears: prerequisite closure, missing prerequisites, eligibility.</span></div>
+        <div class="pstep"><b>3. Match</b><span>Normalise the question, replace course, student and instructor names with typed slots, and match a template.</span></div>
+        <div class="pstep"><b>4. Answer</b><span>Run the handler (lookup, depth-first search or derived facts) and print the answer with its proof trace.</span></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel prose">
+        <h2>Why rules and search</h2>
+        <p>The document is discrete and relational, and its questions depend on prerequisites of prerequisites and on registration rules. A rule base gives the same answer every time, can show how it got there, and needs no training data.</p>
+        <p>Triples with Horn rules were chosen over frames, which have no built-in closure, and over full theorem proving, which is heavy for this task.</p>
+      </div>
+      <div class="panel prose">
+        <h2>Relation to the NLP restriction</h2>
+        <p>The question front end is string substitution and pattern matching over a closed vocabulary taken from the knowledge base. It has no tokenizer, stemmer, tagger, parser, embedding, language model or text retrieval.</p>
+        <p>That is why unfamiliar phrasing is refused. Only the facts in the document can appear in an answer.</p>
+      </div>
+    </div>
+    <div class="panel prose">
+      <h2>Submitted with this site</h2>
+      <ul>
+        <li>Python code: <span class="mono">parser.py</span>, <span class="mono">kb.py</span>, <span class="mono">qa.py</span>, <span class="mono">main.py</span>, <span class="mono">evaluate.py</span></li>
+        <li>Project report in the reference layout, and the IEEE two-column report</li>
+        <li>This site runs a JavaScript port of the same engine. On all 63 test questions it returns the same status, value and answer text as the Python version.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="wrap foot"><span id="footerProfile">Your name · Your register number</span> · AID201A Artificial Intelligence · Ramaiah University of Applied Sciences · 2026–27</div>
+
+<script>/* engine.js - JavaScript port of the Python knowledge-base question answering system
+   (kb.py + parser.py + qa.py). Same algorithms: triple store with indexes, forward chaining with
+   stratified negation as failure and provenance, depth-first search, template-based question processing.
+   No NLP, no retrieval-augmented generation, no machine learning. */
+(function (root) {
+  "use strict";
+
+  const cmp = (a, b) => (typeof a === "number" && typeof b === "number") ? a - b : (String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0);
+  const isVar = (x) => typeof x === "string" && x[0] === "?";
+  const hasVar = (t) => Array.isArray(t) ? t.some(hasVar) : isVar(t);
+  const fmt = (f) => `${f[1]}(${f[0]}, ${f[2]})`;
+
+  // ------------------------------------------------------------------ knowledge base
+  class KnowledgeBase {
+    constructor() {
+      this.facts = new Map();          // key -> [s, p, o]
+      this.byS = new Map(); this.byP = new Map(); this.byO = new Map();
+      this.derivation = new Map();     // key -> [rule name, premise facts]
+      this.source = new Map();         // key -> document line number
+    }
+    static key(s, p, o) { return JSON.stringify([s, p, o]); }
+    _idx(map, k, key) { if (!map.has(k)) map.set(k, new Set()); map.get(k).add(key); }
+    add(s, p, o, rule, premises, line) {
+      const key = KnowledgeBase.key(s, p, o);
+      if (this.facts.has(key)) return false;
+      this.facts.set(key, [s, p, o]);
+      this._idx(this.byS, s, key); this._idx(this.byP, p, key); this._idx(this.byO, o, key);
+      if (rule) this.derivation.set(key, [rule, premises || []]);
+      else if (line != null) this.source.set(key, line);
+      return true;
+    }
+    match(s = null, p = null, o = null) {
+      let cands = null;
+      for (const [k, idx] of [[s, this.byS], [p, this.byP], [o, this.byO]]) {
+        if (k !== null) {
+          const b = idx.get(k) || new Set();
+          if (cands === null || b.size < cands.size) cands = b;
+        }
+      }
+      const out = [];
+      const keys = cands === null ? this.facts.keys() : cands;
+      for (const key of keys) {
+        const f = this.facts.get(key);
+        if ((s === null || f[0] === s) && (p === null || f[1] === p) && (o === null || f[2] === o)) out.push(f);
+      }
+      return out;
+    }
+    objects(s, p) { return this.match(s, p, null).map((f) => f[2]).sort(cmp); }
+    subjects(p, o) { return this.match(null, p, o).map((f) => f[0]).sort(cmp); }
+    one(s, p) { const r = this.objects(s, p); return r.length ? r[0] : null; }
+    holds(s, p, o) { return this.facts.has(KnowledgeBase.key(s, p, o)); }
+    nBase() { return this.facts.size - this.derivation.size; }
+    nDerived() { return this.derivation.size; }
+    explain(fact, depth = 0, maxDepth = 3) {
+      const pad = "  ".repeat(depth), key = KnowledgeBase.key(...fact);
+      if (this.derivation.has(key)) {
+        const [rule, prem] = this.derivation.get(key);
+        let lines = [`${pad}${fmt(fact)}   [derived by ${rule}]`];
+        if (depth < maxDepth) for (const pf of prem) lines = lines.concat(this.explain(pf, depth + 1, maxDepth));
+        return lines;
+      }
+      const src = this.source.get(key);
+      return [`${pad}${fmt(fact)}   ${src ? `[document line ${src}]` : "[asserted]"}`];
+    }
+  }
+
+  // ------------------------------------------------------------------ rule engine
+  function subst(term, env) {
+    if (Array.isArray(term)) {                       // composite key such as [student, course]
+      const sub = term.map((t) => subst(t, env));
+      return sub.some(isVar) ? sub : sub.join("|");
+    }
+    return isVar(term) && term in env ? env[term] : term;
+  }
+  function* matchPattern(kb, pat, env) {
+    const terms = pat.map((t) => subst(t, env));
+    const q = (t) => (hasVar(t) ? null : t);
+    for (const f of kb.match(q(terms[0]), q(terms[1]), q(terms[2]))) {
+      const nw = Object.assign({}, env);
+      let ok = true;
+      for (let i = 0; i < 3 && ok; i++) {
+        const t = terms[i];
+        if (Array.isArray(t)) continue;
+        if (isVar(t)) {
+          if (t in nw && nw[t] !== f[i]) ok = false; else nw[t] = f[i];
+        }
+      }
+      if (ok) yield [nw, f];
+    }
+  }
+  function* solve(kb, body, env, used) {
+    if (!body.length) { yield [env, used]; return; }
+    const first = body[0], rest = body.slice(1);
+    if (first[0] === "NOT") {                        // negation as failure
+      let any = false;
+      for (const _ of matchPattern(kb, first[1], env)) { any = true; break; }
+      if (!any) yield* solve(kb, rest, env, used);
+    } else if (first[0] === "NEQ") {
+      if (subst(first[1], env) !== subst(first[2], env)) yield* solve(kb, rest, env, used);
+    } else {
+      for (const [nw, f] of matchPattern(kb, first, env)) yield* solve(kb, rest, nw, used.concat([f]));
+    }
+  }
+  function forwardChain(kb, rules) {
+    let fired = 0;
+    const strata = [...new Set(rules.map((r) => r.stratum))].sort((a, b) => a - b);
+    for (const st of strata) {
+      const layer = rules.filter((r) => r.stratum === st);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const r of layer) {
+          for (const [env, used] of Array.from(solve(kb, r.body, {}, []))) {
+            const h = r.head.map((t) => subst(t, env));
+            if (kb.add(h[0], h[1], h[2], r.name, used)) { changed = true; fired++; }
+          }
+        }
+      }
+    }
+    return fired;
+  }
+  const R = (name, body, head, stratum = 0) => ({ name, body, head, stratum });
+  const RULES = [
+    R("R1 inverse-of-requires", [["?x", "requires", "?y"]], ["?y", "unlocks", "?x"]),
+    R("R2a closure-base", [["?x", "requires", "?y"]], ["?x", "requires_all", "?y"]),
+    R("R2b closure-step", [["?x", "requires", "?y"], ["?y", "requires_all", "?z"]], ["?x", "requires_all", "?z"]),
+    R("R3 unlocks-closure", [["?z", "requires_all", "?x"]], ["?x", "unlocks_all", "?z"]),
+    R("R4 same-instructor", [["?a", "taught_by", "?i"], ["?b", "taught_by", "?i"], ["NEQ", "?a", "?b"]], ["?a", "same_instructor", "?b"]),
+    R("R5 missing-direct", [["?s", "type", "student"], ["?c", "requires", "?p"], ["NOT", ["?s", "completed", "?p"]]], [["?s", "?c"], "missing_direct", "?p"]),
+    R("R6 missing-all", [["?s", "type", "student"], ["?c", "requires_all", "?p"], ["NOT", ["?s", "completed", "?p"]]], [["?s", "?c"], "missing_all", "?p"]),
+    R("R7 eligible", [["?s", "type", "student"], ["?c", "type", "course"], ["NOT", ["?s", "completed", "?c"]],
+                      ["NOT", [["?s", "?c"], "missing_direct", "?p"]]], ["?s", "eligible_for", "?c"], 1),
+  ];
+
+  // ------------------------------------------------------------------ document processing
+  const BLOCK_SCHEMAS = {
+    COURSE: { required: ["TITLE", "CREDITS", "SEMESTER", "TYPE", "INSTRUCTOR", "PREREQUISITES"], optional: ["ROOM"] },
+    STUDENT: { required: ["NAME", "COMPLETED"], optional: [] },
+    POLICY: { required: [], optional: ["MAX_CREDITS_PER_SEMESTER", "PASS_MARK", "ELIGIBILITY_RULE"] },
+  };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+  function splitBlocks(text) {
+    const blocks = []; let cur = null, start = 0;
+    text.split(/\r?\n/).forEach((raw, i) => {
+      const no = i + 1, line = raw.trim();
+      if (!line || line.startsWith("#")) {
+        if (!line && cur) { blocks.push([start, cur]); cur = null; }
+        return;
+      }
+      const ix = line.indexOf(":");
+      if (ix < 0) return;
+      const key = line.slice(0, ix).trim().toUpperCase(), val = line.slice(ix + 1).trim();
+      if (has(BLOCK_SCHEMAS, key)) {
+        if (cur) blocks.push([start, cur]);
+        cur = { _kind: [key, no], _id: [val, no] }; start = no;
+      } else if (cur !== null) cur[key] = [val, no];
+    });
+    if (cur) blocks.push([start, cur]);
+    return blocks;
+  }
+  const splitList = (v) => (["none", ""].includes(v.toLowerCase()) ? [] : v.split(",").map((x) => x.trim()).filter(Boolean));
+  const isInt = (v) => /^\d+$/.test(v);
+
+  function hasCycle(kb, courses) {
+    const state = new Map();
+    const visit = (c) => {
+      if (state.get(c) === 1) return true;
+      if (state.get(c) === 2) return false;
+      state.set(c, 1);
+      for (const p of kb.objects(c, "requires")) if (visit(p)) return true;
+      state.set(c, 2);
+      return false;
+    };
+    return courses.some(visit);
+  }
+
+  function buildKnowledgeBase(text, withInference = true) {
+    const kb = new KnowledgeBase();
+    const rep = { blocks: { COURSE: 0, STUDENT: 0, POLICY: 0 }, errors: [], warnings: [] };
+    const entities = { course: new Map(), student: new Map(), instructor: new Map() };
+    for (const [, blk] of splitBlocks(text)) {
+      const [kind, kline] = blk._kind, [ident] = blk._id, schema = BLOCK_SCHEMAS[kind];
+      rep.blocks[kind]++;
+      for (const req of schema.required) if (!has(blk, req)) rep.errors.push(`line ${kline}: ${kind} ${ident} is missing field ${req}`);
+      for (const k of Object.keys(blk)) {
+        if (!k.startsWith("_") && !schema.required.concat(schema.optional).includes(k))
+          rep.warnings.push(`line ${blk[k][1]}: unknown field ${k} in ${kind} ${ident} ignored`);
+      }
+      if (kind === "COURSE") {
+        if (kb.holds(ident, "type", "course")) { rep.errors.push(`line ${kline}: duplicate course id ${ident}`); continue; }
+        kb.add(ident, "type", "course", null, null, kline);
+        for (const [key, pred] of [["TITLE", "title"], ["ROOM", "room"], ["TYPE", "course_type"]])
+          if (has(blk, key)) kb.add(ident, pred, blk[key][0], null, null, blk[key][1]);
+        for (const [key, pred] of [["CREDITS", "credits"], ["SEMESTER", "semester"]]) {
+          if (has(blk, key)) {
+            if (isInt(blk[key][0])) kb.add(ident, pred, parseInt(blk[key][0], 10), null, null, blk[key][1]);
+            else rep.errors.push(`line ${blk[key][1]}: ${key} of ${ident} must be an integer`);
+          }
+        }
+        if (has(blk, "INSTRUCTOR")) {
+          kb.add(ident, "taught_by", blk.INSTRUCTOR[0], null, null, blk.INSTRUCTOR[1]);
+          kb.add(blk.INSTRUCTOR[0], "type", "instructor", null, null, blk.INSTRUCTOR[1]);
+        }
+        for (const p of splitList(has(blk, "PREREQUISITES") ? blk.PREREQUISITES[0] : "none")) kb.add(ident, "requires", p, null, null, blk.PREREQUISITES[1]);
+        entities.course.set(ident.toLowerCase(), ident);
+        if (has(blk, "TITLE")) entities.course.set(blk.TITLE[0].toLowerCase(), ident);
+      } else if (kind === "STUDENT") {
+        kb.add(ident, "type", "student", null, null, kline);
+        if (has(blk, "NAME")) {
+          kb.add(ident, "name", blk.NAME[0], null, null, blk.NAME[1]);
+          entities.student.set(blk.NAME[0].toLowerCase(), ident);
+          entities.student.set(blk.NAME[0].split(/\s+/)[0].toLowerCase(), ident);
+        }
+        entities.student.set(ident.toLowerCase(), ident);
+        for (const c of splitList(has(blk, "COMPLETED") ? blk.COMPLETED[0] : "")) kb.add(ident, "completed", c, null, null, blk.COMPLETED[1]);
+      } else if (kind === "POLICY") {
+        for (const key of ["MAX_CREDITS_PER_SEMESTER", "PASS_MARK", "ELIGIBILITY_RULE"]) {
+          if (has(blk, key)) { const v = blk[key][0]; kb.add("policy", key.toLowerCase(), isInt(v) ? parseInt(v, 10) : v, null, null, blk[key][1]); }
+        }
+      }
+    }
+    for (const ins of kb.subjects("type", "instructor")) {
+      entities.instructor.set(ins.toLowerCase(), ins);
+      entities.instructor.set(ins.toLowerCase().replace(/^(dr|prof)\.?\s+/, ""), ins);
+    }
+    const courses = kb.subjects("type", "course");
+    for (const f of kb.match(null, "requires", null))
+      if (!courses.includes(f[2])) rep.errors.push(`line ${kb.source.get(KnowledgeBase.key(...f))}: ${f[0]} requires unknown course ${f[2]}`);
+    for (const f of kb.match(null, "completed", null))
+      if (!courses.includes(f[2])) rep.errors.push(`line ${kb.source.get(KnowledgeBase.key(...f))}: ${f[0]} completed unknown course ${f[2]}`);
+    if (hasCycle(kb, courses)) rep.errors.push("prerequisite graph contains a cycle");
+    const t0 = (typeof performance !== "undefined" ? performance : Date).now();
+    const fired = withInference ? forwardChain(kb, RULES) : 0;
+    const chainMs = (typeof performance !== "undefined" ? performance : Date).now() - t0;
+    return { kb, entities, rep, fired, chainMs };
+  }
+
+  // ------------------------------------------------------------------ question processing
+  const normalise = (q) => q.toLowerCase().replace(/'s/g, "").replace(/[^a-z0-9\[\]:\s]/g, " ").replace(/\s+/g, " ").trim();
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  class EntityLinker {
+    constructor(entities) {
+      this.labels = [];
+      for (const [etype, table] of Object.entries(entities))
+        for (const [label, ident] of table) this.labels.push([normalise(label), etype, ident]);
+      this.labels.sort((a, b) => b[0].length - a[0].length);
+      this.regs = this.labels.map(([label, etype, ident]) => [
+        new RegExp(`(?<![a-z0-9\\[:])${esc(label)}(?![a-z0-9\\]])`, "g"),
+        `[${{ course: "C", student: "S", instructor: "I" }[etype]}:${ident}]`]);
+    }
+    link(q) {
+      let s = normalise(q);
+      for (const [re, tag] of this.regs) s = s.replace(re, () => tag);
+      return s;
+    }
+  }
+
+  function compileTemplates(data) {
+    return data.templates.map(([intent, ts]) => [intent, ts.map((t) => {
+      let s = t;
+      for (const [k, v] of Object.entries(data.slots)) s = s.split(k).join(v);
+      return new RegExp("^" + s + "$");
+    })]);
+  }
+
+  // ------------------------------------------------------------------ search procedures
+  function dfsPath(kb, src, target) {
+    const stack = [[src, [src]]], seen = new Set();
+    while (stack.length) {
+      const [node, path] = stack.pop();
+      if (node === target && path.length > 1) return path;
+      if (seen.has(node)) continue;
+      seen.add(node);
+      for (const nxt of kb.objects(node, "requires")) stack.push([nxt, path.concat([nxt])]);
+    }
+    return null;
+  }
+  function longestChain(kb, course, memo = new Map()) {
+    if (memo.has(course)) return memo.get(course);
+    let best = [0, [course]];
+    for (const p of kb.objects(course, "requires")) {
+      const [d, path] = longestChain(kb, p, memo);
+      if (d + 1 > best[0]) best = [d + 1, [course].concat(path)];
+    }
+    memo.set(course, best);
+    return best;
+  }
+  function dfsClosure(kb, course) {
+    const out = new Set(), stack = kb.objects(course, "requires");
+    while (stack.length) {
+      const n = stack.pop();
+      if (!out.has(n)) { out.add(n); stack.push(...kb.objects(n, "requires")); }
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ the QA engine
+  const A = (status, value, text, trace, intent) => ({ status, value, text, trace: trace || [], intent });
+
+  class QAEngine {
+    constructor(kb, entities, data) {
+      this.kb = kb; this.linker = new EntityLinker(entities); this.compiled = compileTemplates(data);
+    }
+    title(c) { return this.kb.one(c, "title") || c; }
+    lab(c) { return `${c} (${this.title(c)})`; }
+    labList(cs) { return cs.length ? cs.map((c) => this.lab(c)).join(", ") : "none"; }
+    credits(c) { return this.kb.one(c, "credits") || 0; }
+    sname(s) { return this.kb.one(s, "name") || s; }
+
+    ask(question) {
+      const clock = typeof performance !== "undefined" ? performance : Date, t0 = clock.now();
+      const normalised = normalise(question), slotted = this.linker.link(question);
+      let ans = null, tIdx = -1;
+      outer: for (const [intent, pats] of this.compiled) {
+        for (let i = 0; i < pats.length; i++) {
+          const m = pats[i].exec(slotted);
+          if (m) {
+            const g = {};
+            for (const [k, v] of Object.entries(m.groups || {})) if (v !== undefined) g[k] = v;
+            ans = this["h_" + intent](g, intent); tIdx = i; break outer;
+          }
+        }
+      }
+      if (!ans) ans = A("not_understood", null, "I could not map this question to any supported query template.", [], "none");
+      ans.pipeline = { normalised, slotted, intent: ans.intent, template: tIdx, ms: clock.now() - t0 };
+      return ans;
+    }
+
+    // ----- direct retrieval
+    h_instructor_of({ c }, I) {
+      const f = this.kb.match(c, "taught_by", null);
+      if (!f.length) return A("no_answer", null, `No instructor recorded for ${c}.`, [], I);
+      return A("answered", f[0][2], `${this.lab(c)} is taught by ${f[0][2]}.`, this.kb.explain(f[0]), I);
+    }
+    h_credits_of({ c }, I) {
+      const f = this.kb.match(c, "credits", null);
+      if (!f.length) return A("no_answer", null, `No credit value recorded for ${c}.`, [], I);
+      return A("answered", f[0][2], `${this.lab(c)} carries ${f[0][2]} credits.`, this.kb.explain(f[0]), I);
+    }
+    h_semester_of({ c }, I) {
+      const f = this.kb.match(c, "semester", null);
+      if (!f.length) return A("no_answer", null, `No semester recorded for ${c}.`, [], I);
+      return A("answered", f[0][2], `${this.lab(c)} is offered in semester ${f[0][2]}.`, this.kb.explain(f[0]), I);
+    }
+    h_room_of({ c }, I) {
+      const f = this.kb.match(c, "room", null);
+      if (!f.length) return A("no_answer", null, `No room recorded for ${c}.`, [], I);
+      return A("answered", f[0][2], `${this.lab(c)} is held in room ${f[0][2]}.`, this.kb.explain(f[0]), I);
+    }
+    h_type_of({ c }, I) {
+      const f = this.kb.match(c, "course_type", null);
+      if (!f.length) return A("no_answer", null, `No course type recorded for ${c}.`, [], I);
+      return A("answered", f[0][2], `${this.lab(c)} is a ${f[0][2].toLowerCase()} course.`, this.kb.explain(f[0]), I);
+    }
+    h_is_type({ c, t }, I) {
+      const f = this.kb.match(c, "course_type", null);
+      if (!f.length) return A("no_answer", null, `No course type recorded for ${c}.`, [], I);
+      const ok = f[0][2].toLowerCase() === t;
+      return A("answered", ok, `${ok ? "Yes" : "No"}, ${this.lab(c)} is a ${f[0][2].toLowerCase()} course.`, this.kb.explain(f[0]), I);
+    }
+    h_prereq_direct({ c }, I) {
+      const ps = this.kb.objects(c, "requires");
+      const txt = !ps.length ? `${this.lab(c)} has no prerequisites.` : `The direct prerequisites of ${this.lab(c)} are: ${this.labList(ps)}.`;
+      return A("answered", ps, txt, ps.flatMap((p) => this.kb.explain([c, "requires", p])), I);
+    }
+    h_prereq_all({ c }, I) {
+      const ps = this.kb.objects(c, "requires_all");
+      const txt = !ps.length ? `${this.lab(c)} has no prerequisites.` : `All (direct and indirect) prerequisites of ${this.lab(c)}: ${this.labList(ps)}.`;
+      let tr = [];
+      for (const p of ps.slice(0, 4)) tr = tr.concat(this.kb.explain([c, "requires_all", p], 0, 2));
+      return A("answered", ps, txt, tr, I);
+    }
+    h_unlocks_direct({ c }, I) {
+      const cs = this.kb.subjects("requires", c);
+      const txt = !cs.length ? `No course directly requires ${this.lab(c)}.` : `Courses that directly require ${this.lab(c)}: ${this.labList(cs)}.`;
+      return A("answered", cs, txt, cs.flatMap((x) => this.kb.explain([x, "requires", c])), I);
+    }
+    h_unlocks_all({ c }, I) {
+      const cs = this.kb.objects(c, "unlocks_all");
+      const txt = !cs.length ? `${this.lab(c)} does not lead to any further course.` : `${this.lab(c)} leads (directly or indirectly) to: ${this.labList(cs)}.`;
+      let tr = [];
+      for (const x of cs.slice(0, 4)) tr = tr.concat(this.kb.explain([c, "unlocks_all", x], 0, 2));
+      return A("answered", cs, txt, tr, I);
+    }
+    h_courses_by_instructor({ i }, I) {
+      const cs = this.kb.subjects("taught_by", i);
+      if (!cs.length) return A("no_answer", null, `No courses recorded for ${i}.`, [], I);
+      return A("answered", cs, `${i} teaches: ${this.labList(cs)}.`, cs.flatMap((c) => this.kb.explain([c, "taught_by", i])), I);
+    }
+    h_courses_in_semester({ n }, I) {
+      const cs = this.kb.subjects("semester", parseInt(n, 10));
+      if (!cs.length) return A("no_answer", null, `No courses are recorded for semester ${n}.`, [], I);
+      return A("answered", cs, `Semester ${n} courses: ${this.labList(cs)}.`, [], I);
+    }
+    h_credits_in_semester({ n }, I) {
+      const cs = this.kb.subjects("semester", parseInt(n, 10));
+      if (!cs.length) return A("no_answer", null, `No courses are recorded for semester ${n}.`, [], I);
+      const tot = cs.reduce((a, c) => a + this.credits(c), 0), parts = cs.map((c) => this.credits(c)).join(" + ");
+      return A("answered", tot, `Semester ${n} has ${tot} credits in total (${parts}).`, [`sum of credits over ${cs.length} courses: ${cs.join(", ")}`], I);
+    }
+    h_list_by_type({ t }, I) {
+      const T = t[0].toUpperCase() + t.slice(1).toLowerCase(), cs = this.kb.subjects("course_type", T);
+      return A("answered", cs, `${T} courses: ${this.labList(cs)}.`, [], I);
+    }
+    h_count_by_type({ t }, I) {
+      const T = t[0].toUpperCase() + t.slice(1).toLowerCase(), cs = this.kb.subjects("course_type", T);
+      return A("answered", cs.length, `There are ${cs.length} ${t} courses.`, [cs.join(", ")], I);
+    }
+    h_list_by_credits({ n }, I) {
+      const cs = this.kb.subjects("credits", parseInt(n, 10));
+      if (!cs.length) return A("no_answer", null, `No course carries ${n} credits.`, [], I);
+      return A("answered", cs, `Courses with ${n} credits: ${this.labList(cs)}.`, [], I);
+    }
+    h_completed_q({ s, c }, I) {
+      const ok = this.kb.holds(s, "completed", c);
+      return A("answered", ok, `${ok ? "Yes" : "No"}, ${this.sname(s)} has ${ok ? "" : "not "}completed ${this.lab(c)}.`,
+        ok ? this.kb.explain([s, "completed", c]) : [`completed(${s}, ${c}) is not in the KB`], I);
+    }
+    h_policy_max_credits(g, I) {
+      const f = this.kb.match("policy", "max_credits_per_semester", null);
+      if (!f.length) return A("no_answer", null, "No credit limit recorded.", [], I);
+      return A("answered", f[0][2], `The maximum is ${f[0][2]} credits per semester.`, this.kb.explain(f[0]), I);
+    }
+    h_policy_rule(g, I) {
+      const f = this.kb.match("policy", "eligibility_rule", null);
+      if (!f.length) return A("no_answer", null, "No rule recorded.", [], I);
+      return A("answered", f[0][2], f[0][2], this.kb.explain(f[0]), I);
+    }
+
+    // ----- inference and search
+    h_same_instructor({ c, c2 }, I) {
+      const ok = this.kb.holds(c, "same_instructor", c2), a = this.kb.one(c, "taught_by"), b = this.kb.one(c2, "taught_by");
+      const txt = ok ? `Yes, both are taught by ${a}.` : `No, ${c} is taught by ${a} and ${c2} by ${b}.`;
+      const tr = ok ? this.kb.explain([c, "same_instructor", c2]) : [`taught_by(${c}, ${a})`, `taught_by(${c2}, ${b})`];
+      return A("answered", ok, txt, tr, I);
+    }
+    h_is_prereq({ c, c2, d }, I) {
+      let ok, tr;
+      if (d) { ok = this.kb.holds(c2, "requires", c); tr = ok ? this.kb.explain([c2, "requires", c]) : []; }
+      else {
+        ok = this.kb.holds(c2, "requires_all", c);
+        const path = ok ? dfsPath(this.kb, c2, c) : null;
+        tr = (path ? ["search path: " + path.join(" requires ")] : []).concat(ok ? this.kb.explain([c2, "requires_all", c], 0, 2) : []);
+      }
+      const txt = ok ? `Yes, ${this.lab(c)} is a prerequisite of ${this.lab(c2)}.` : `No, ${this.lab(c)} is not a prerequisite of ${this.lab(c2)}.`;
+      return A("answered", ok, txt, tr, I);
+    }
+    h_chain_len({ c }, I) {
+      const [d, path] = longestChain(this.kb, c);
+      const txt = d === 0 ? `${this.lab(c)} has no prerequisites (chain length 0).` : `The longest prerequisite chain of ${this.lab(c)} has length ${d}: ${path.join(" requires ")}.`;
+      return A("answered", d, txt, ["depth-first search with memoisation over 'requires' edges"], I);
+    }
+    h_eligible_q({ s, c }, I) {
+      if (this.kb.holds(s, "completed", c))
+        return A("answered", false, `No, ${this.sname(s)} has already completed ${this.lab(c)}.`, [`completed(${s}, ${c}) holds`], I);
+      if (this.kb.holds(s, "eligible_for", c)) {
+        const ps = this.kb.objects(c, "requires");
+        const tr = ["R7 eligible: course not completed and no direct prerequisite is missing"].concat(ps.map((p) => `completed(${s}, ${p}) holds`));
+        return A("answered", true, `Yes, ${this.sname(s)} is eligible for ${this.lab(c)}.`, tr, I);
+      }
+      const miss = this.kb.objects(`${s}|${c}`, "missing_direct");
+      return A("answered", false, `No, ${this.sname(s)} is not eligible for ${this.lab(c)}; missing direct prerequisites: ${this.labList(miss)}.`,
+        miss.map((p) => `missing_direct(${s}|${c}, ${p})   [derived by R5]`), I);
+    }
+    h_eligible_list({ s }, I) {
+      const cs = this.kb.objects(s, "eligible_for");
+      return A("answered", cs, `${this.sname(s)} can take: ${this.labList(cs)}.`, ["R7 applied to every course; negation-as-failure on completed/missing_direct"], I);
+    }
+    h_missing_direct({ s, c }, I) {
+      const miss = this.kb.objects(`${s}|${c}`, "missing_direct");
+      const txt = !miss.length ? `${this.sname(s)} is not missing any direct prerequisite of ${this.lab(c)}.`
+        : `${this.sname(s)} is missing these direct prerequisites of ${this.lab(c)}: ${this.labList(miss)}.`;
+      return A("answered", miss, txt, miss.map((p) => `missing_direct(${s}|${c}, ${p})`), I);
+    }
+    h_missing_all({ s, c }, I) {
+      const miss = this.kb.objects(`${s}|${c}`, "missing_all");
+      const txt = !miss.length ? `${this.sname(s)} is not missing any prerequisite of ${this.lab(c)}.`
+        : `Before ${this.lab(c)}, ${this.sname(s)} still needs: ${this.labList(miss)}.`;
+      return A("answered", miss, txt, [`requires_all(${c}) minus completed(${s}) = ${miss.join(", ") || "empty"}   [R6 missing-all]`], I);
+    }
+    h_credits_remaining({ s, c }, I) {
+      if (this.kb.holds(s, "completed", c)) return A("answered", 0, `${this.sname(s)} has already completed ${this.lab(c)}.`, [], I);
+      const miss = this.kb.objects(`${s}|${c}`, "missing_all");
+      const tot = miss.reduce((a, m) => a + this.credits(m), 0) + this.credits(c);
+      const parts = miss.concat([c]).map((m) => `${m}:${this.credits(m)}`).join(" + ");
+      return A("answered", tot, `${this.sname(s)} needs ${tot} more credits to reach ${this.lab(c)} (${parts}).`,
+        ["missing_all courses plus the target course, credits summed"], I);
+    }
+  }
+
+  // ------------------------------------------------------------------ scoring (same rules as evaluate.py)
+  function matchesGold(ans, gtype, gold) {
+    if (gtype === "abstain") return ans.status !== "answered";
+    if (ans.status !== "answered") return false;
+    if (gtype === "scalar") {
+      const v = ans.value;
+      return typeof gold === "string" ? String(v).toLowerCase() === gold.toLowerCase() : v === gold;
+    }
+    const p = new Set(ans.value), g = new Set(gold);
+    return p.size === g.size && [...p].every((x) => g.has(x));
+  }
+
+  const api = { KnowledgeBase, RULES, forwardChain, buildKnowledgeBase, QAEngine, dfsClosure, dfsPath, longestChain, matchesGold, normalise, fmt };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KBQA = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+"use strict";
+const DATA = {"slots": {"{C}": "(?:the |course )*\\[C:(?<c>[A-Z0-9]+)\\]", "{C2}": "(?:the |course )*\\[C:(?<c2>[A-Z0-9]+)\\]", "{S}": "\\[S:(?<s>[A-Z0-9]+)\\]", "{I}": "\\[I:(?<i>[^\\]]+)\\]", "{N}": "(?<n>\\d+)(?:st|nd|rd|th)?", "{T}": "(?<t>core|elective)s?"}, "templates": [["same_instructor", ["(?:do|does) {C} and {C2} (?:have|share) the same (?:instructor|professor|teacher)", "are {C} and {C2} taught by the same (?:instructor|professor|teacher)", "is {C} taught by the same (?:instructor|professor|teacher) as {C2}"]], ["is_prereq", ["is {C} an? (?<d>direct )?(?:indirect )?prerequisite (?:of|for) {C2}"]], ["chain_len", ["what is the longest prerequisite chain (?:of|for|to) {C}", "how long is the prerequisite chain (?:of|for|to) {C}"]], ["credits_remaining", ["how many credits does {S} (?:still )?need (?:to reach|to take|to complete|for) {C}", "how many credits remain for {S} to (?:reach|take|complete) {C}"]], ["missing_direct", ["which direct prerequisites (?:is|does) {S} (?:missing|lack) for {C}"]], ["missing_all", ["what (?:all )?(?:does|must) {S} (?:still )?(?:need|complete) before {C}", "which courses does {S} still need (?:to complete )?(?:before|for) {C}", "what is {S} missing for {C}"]], ["eligible_q", ["is {S} eligible (?:for|to take|to register for|to enrol in|to enroll in) {C}", "can {S} (?:take|register for|enrol in|enroll in) {C}"]], ["eligible_list", ["which courses can {S} (?:take|register for)(?: now| next)?", "what can {S} take(?: now| next)?", "which courses is {S} eligible for", "list (?:the )?courses {S} is eligible for"]], ["completed_q", ["(?:has|have|did) {S} (?:already )?(?:completed|complete|finished|passed) {C}"]], ["prereq_all", ["what are all the prerequisites (?:of|for) {C}", "what are the (?:indirect|transitive|complete|full) prerequisites (?:of|for) {C}", "(?:list|show) all (?:the )?prerequisites (?:of|for) {C}", "what are all prerequisites (?:of|for) {C}", "which courses must be completed (?:directly or indirectly )?before {C}"]], ["prereq_direct", ["(?:what are |list |show )?(?:the )?(?:direct )?prerequisites (?:of|for) {C}", "what does {C} require"]], ["unlocks_all", ["which courses (?:does|will) {C} eventually (?:lead to|unlock)", "which courses (?:does|will) {C} lead to", "(?:list )?(?:all )?courses (?:that )?(?:directly or indirectly )?depend on {C}"]], ["unlocks_direct", ["which courses (?:does|will) {C} unlock", "what does {C} unlock", "which courses (?:directly )?(?:require|need) {C}", "which courses have {C} as an? (?:direct )?prerequisite"]], ["instructor_of", ["who (?:teaches|is teaching|handles) {C}", "who is the (?:instructor|professor|teacher|faculty) (?:of|for) {C}", "name the (?:instructor|professor|teacher) (?:of|for) {C}"]], ["credits_of", ["how many credits (?:is|does) {C}(?: have| carry)?", "how many credits (?:are there )?(?:in|for) {C}", "what are the credits (?:of|for) {C}"]], ["room_of", ["where is {C} (?:held|taught|conducted)", "what is the room (?:number )?(?:of|for) {C}", "which room is {C}(?: held)? in"]], ["semester_of", ["(?:in )?which semester is {C}(?: offered| taught| conducted| held)?", "what semester is {C}(?: offered)? in"]], ["type_of", ["is {C} (?:a )?core or elective", "what type of course is {C}"]], ["is_type", ["is {C} an? {T}(?: course)?"]], ["courses_by_instructor", ["which courses (?:does|is) {I} (?:teach|teaching)", "what does {I} teach", "(?:list )?(?:the )?courses taught by {I}"]], ["credits_in_semester", ["what is the total credits (?:in|for|of) semester {N}", "how many credits (?:are there )?in semester {N}", "total credits (?:in|of|for) semester {N}"]], ["courses_in_semester", ["which courses are (?:offered )?in semester {N}", "(?:list )?(?:the )?courses in semester {N}", "what courses are offered in semester {N}"]], ["list_by_type", ["(?:list|which are|what are) (?:all )?(?:the )?{T} courses"]], ["count_by_type", ["how many {T} courses are there"]], ["list_by_credits", ["which courses (?:have|carry) {N} credits", "list (?:all )?courses with {N} credits"]], ["policy_max_credits", ["what is the maximum credits per semester", "what is the credit limit per semester"]], ["policy_rule", ["what is the eligibility rule"]]], "tests": [{"id": "L1", "cat": "L", "q": "Who teaches Artificial Intelligence?", "gtype": "scalar", "gold": "Dr. Kavya Shetty"}, {"id": "L2", "cat": "L", "q": "How many credits does Database Systems have?", "gtype": "scalar", "gold": 4}, {"id": "L3", "cat": "L", "q": "In which semester is Big Data Analytics offered?", "gtype": "scalar", "gold": 6}, {"id": "L4", "cat": "L", "q": "Where is Compiler Design held?", "gtype": "scalar", "gold": "B301"}, {"id": "L5", "cat": "L", "q": "Is Deep Learning core or elective?", "gtype": "scalar", "gold": "Elective"}, {"id": "L6", "cat": "L", "q": "What are the prerequisites of Algorithms?", "gtype": "set", "gold": ["CSE102", "MAT102"]}, {"id": "L7", "cat": "L", "q": "What are the prerequisites of Programming Fundamentals?", "gtype": "set", "gold": []}, {"id": "L8", "cat": "L", "q": "Which courses does Dr. Kavya Shetty teach?", "gtype": "set", "gold": ["AID201A", "AID202", "AID301", "AID302"]}, {"id": "L9", "cat": "L", "q": "What is the maximum credits per semester?", "gtype": "scalar", "gold": 22}, {"id": "L10", "cat": "L", "q": "Has Asha Verma completed Data Structures?", "gtype": "scalar", "gold": true}, {"id": "R1", "cat": "R", "q": "Which courses are in semester 4?", "gtype": "set", "gold": ["AID202", "CSE204", "CSE205", "CSE206"]}, {"id": "R2", "cat": "R", "q": "Which courses require Data Structures?", "gtype": "set", "gold": ["AID201A", "CSE201", "CSE203", "CSE204"]}, {"id": "R3", "cat": "R", "q": "What does Machine Learning unlock?", "gtype": "set", "gold": ["AID301", "CSE305"]}, {"id": "R4", "cat": "R", "q": "List all elective courses.", "gtype": "set", "gold": ["AID301", "AID302", "CSE302", "CSE303", "CSE304", "CSE305"]}, {"id": "R5", "cat": "R", "q": "Which courses have 3 credits?", "gtype": "set", "gold": ["CSE103", "CSE202", "CSE205", "CSE206", "CSE302", "CSE303", "CSE305", "MAT102", "MAT201", "PHY101"]}, {"id": "R6", "cat": "R", "q": "Is Operating Systems a core course?", "gtype": "scalar", "gold": true}, {"id": "R7", "cat": "R", "q": "Is Cloud Computing a core course?", "gtype": "scalar", "gold": false}, {"id": "R8", "cat": "R", "q": "Has Chitra Das completed Discrete Mathematics?", "gtype": "scalar", "gold": false}, {"id": "R9", "cat": "R", "q": "Which courses does Prof. Deepa Nair teach?", "gtype": "set", "gold": ["CSE303", "CSE304"]}, {"id": "A1", "cat": "A", "q": "What is the total credits in semester 3?", "gtype": "scalar", "gold": 18}, {"id": "A2", "cat": "A", "q": "How many credits are there in semester 6?", "gtype": "scalar", "gold": 11}, {"id": "A3", "cat": "A", "q": "How many elective courses are there?", "gtype": "scalar", "gold": 6}, {"id": "A4", "cat": "A", "q": "What is the total credits in semester 1?", "gtype": "scalar", "gold": 11}, {"id": "T1", "cat": "T", "q": "What are all the prerequisites of Compiler Design?", "gtype": "set", "gold": ["CSE101", "CSE102", "CSE103", "CSE201", "CSE202", "CSE204", "MAT101", "MAT102", "PHY101"]}, {"id": "T2", "cat": "T", "q": "List all prerequisites of Computer Vision.", "gtype": "set", "gold": ["AID201A", "AID202", "AID301", "CSE101", "CSE102", "MAT101", "MAT102", "MAT201"]}, {"id": "T3", "cat": "T", "q": "Which courses does Artificial Intelligence eventually unlock?", "gtype": "set", "gold": ["AID202", "AID301", "AID302", "CSE305"]}, {"id": "T4", "cat": "T", "q": "List all courses that depend on Data Structures.", "gtype": "set", "gold": ["AID201A", "AID202", "AID301", "AID302", "CSE201", "CSE203", "CSE204", "CSE206", "CSE301", "CSE302", "CSE304", "CSE305"]}, {"id": "T5", "cat": "T", "q": "Is Programming Fundamentals a prerequisite of Computer Vision?", "gtype": "scalar", "gold": true}, {"id": "T6", "cat": "T", "q": "Is Engineering Physics a prerequisite of Artificial Intelligence?", "gtype": "scalar", "gold": false}, {"id": "T7", "cat": "T", "q": "Is Database Systems a prerequisite of Compiler Design?", "gtype": "scalar", "gold": false}, {"id": "T8", "cat": "T", "q": "What is the longest prerequisite chain of Distributed Systems?", "gtype": "scalar", "gold": 5}, {"id": "T9", "cat": "T", "q": "What is the longest prerequisite chain of Compiler Design?", "gtype": "scalar", "gold": 4}, {"id": "T10", "cat": "T", "q": "Do AID201A and AID202 have the same instructor?", "gtype": "scalar", "gold": true}, {"id": "T11", "cat": "T", "q": "Do Programming Fundamentals and Algorithms have the same instructor?", "gtype": "scalar", "gold": false}, {"id": "E1", "cat": "E", "q": "Is Asha Verma eligible for Algorithms?", "gtype": "scalar", "gold": true}, {"id": "E2", "cat": "E", "q": "Is Chitra Das eligible for Artificial Intelligence?", "gtype": "scalar", "gold": false}, {"id": "E3", "cat": "E", "q": "Which courses can Bharat Singh take now?", "gtype": "set", "gold": ["AID202", "CSE204", "CSE205", "CSE206"]}, {"id": "E4", "cat": "E", "q": "Which courses can Chitra Das take now?", "gtype": "set", "gold": ["CSE103", "CSE203", "MAT102", "MAT201"]}, {"id": "E5", "cat": "E", "q": "Which direct prerequisites is Dev Patel missing for Operating Systems?", "gtype": "set", "gold": ["CSE202"]}, {"id": "E6", "cat": "E", "q": "What is Chitra Das missing for Machine Learning?", "gtype": "set", "gold": ["AID201A", "MAT102", "MAT201"]}, {"id": "E7", "cat": "E", "q": "How many credits does Chitra Das still need to reach Compiler Design?", "gtype": "scalar", "gold": 21}, {"id": "E8", "cat": "E", "q": "How many credits does Asha Verma need to reach Computer Vision?", "gtype": "scalar", "gold": 19}, {"id": "E9", "cat": "E", "q": "Can Dev Patel take Machine Learning?", "gtype": "scalar", "gold": true}, {"id": "E10", "cat": "E", "q": "Is Bharat Singh eligible for Data Structures?", "gtype": "scalar", "gold": false}, {"id": "E11", "cat": "E", "q": "Can Asha Verma register for Operating Systems?", "gtype": "scalar", "gold": false}, {"id": "E12", "cat": "E", "q": "Which courses can Dev Patel take now?", "gtype": "set", "gold": ["AID202", "CSE201", "CSE202", "CSE203"]}, {"id": "N1", "cat": "N", "q": "WHO TEACHES aid201a???", "gtype": "scalar", "gold": "Dr. Kavya Shetty"}, {"id": "N2", "cat": "N", "q": "which courses does imran khan teach", "gtype": "set", "gold": ["CSE203", "CSE206", "CSE305"]}, {"id": "N3", "cat": "N", "q": "Is dev eligible for Algorithms?", "gtype": "scalar", "gold": true}, {"id": "N4", "cat": "N", "q": "has chitra completed cse102", "gtype": "scalar", "gold": true}, {"id": "U1", "cat": "U", "q": "Who teaches Quantum Computing?", "gtype": "abstain", "gold": null}, {"id": "U2", "cat": "U", "q": "What is the fee for Data Structures?", "gtype": "abstain", "gold": null}, {"id": "U3", "cat": "U", "q": "Which courses are in semester 9?", "gtype": "abstain", "gold": null}, {"id": "U4", "cat": "U", "q": "How many credits are there in semester 8?", "gtype": "abstain", "gold": null}, {"id": "U5", "cat": "U", "q": "What is the room of Dr. Meera Iyer?", "gtype": "abstain", "gold": null}, {"id": "U6", "cat": "U", "q": "Is Asha Verma eligible for Quantum Computing?", "gtype": "abstain", "gold": null}, {"id": "U7", "cat": "U", "q": "Which courses does Dr. Unknown Person teach?", "gtype": "abstain", "gold": null}, {"id": "P1", "cat": "P", "q": "Which professor is in charge of Computer Networks?", "gtype": "scalar", "gold": "Dr. Lakshmi Narayan"}, {"id": "P2", "cat": "P", "q": "What should Chitra Das finish before taking Machine Learning?", "gtype": "set", "gold": ["AID201A", "MAT102", "MAT201"]}, {"id": "P3", "cat": "P", "q": "How heavy is semester 3 in terms of credits?", "gtype": "scalar", "gold": 18}, {"id": "P4", "cat": "P", "q": "Does Bharat Singh qualify for Operating Systems?", "gtype": "scalar", "gold": true}, {"id": "P5", "cat": "P", "q": "Name the subjects offered in the 5th semester.", "gtype": "set", "gold": ["AID301", "CSE301", "CSE302", "CSE303"]}, {"id": "P6", "cat": "P", "q": "What is the credit value of Cloud Computing?", "gtype": "scalar", "gold": 3}], "categories": {"L": "Direct lookup", "R": "Relational retrieval", "A": "Aggregation", "T": "Transitive inference / search", "E": "Eligibility reasoning", "N": "Surface variation", "U": "Abstention (unanswerable)", "P": "Held-out paraphrases"}, "summary": {"L": {"n": 10, "em": 1.0, "f1": 1.0, "answered": 1.0}, "R": {"n": 9, "em": 1.0, "f1": 1.0, "answered": 1.0}, "A": {"n": 4, "em": 1.0, "f1": 1.0, "answered": 1.0}, "T": {"n": 11, "em": 1.0, "f1": 1.0, "answered": 1.0}, "E": {"n": 12, "em": 1.0, "f1": 1.0, "answered": 1.0}, "N": {"n": 4, "em": 1.0, "f1": 1.0, "answered": 1.0}, "U": {"n": 7, "em": 1.0, "f1": 1.0, "answered": 0.0}, "P": {"n": 6, "em": 0.0, "f1": 0.0, "answered": 0.0}, "in_scope": {"n": 50, "em": 1.0, "set_p": 1.0, "set_r": 1.0, "set_f1": 1.0, "n_set": 19}, "trace_rate": 0.88, "mean_ms": 0.21789255555675136, "max_ms": 4.203804999974636}, "summary_no_inference": {"L": {"n": 10, "em": 1.0, "f1": 1.0, "answered": 1.0}, "R": {"n": 9, "em": 1.0, "f1": 1.0, "answered": 1.0}, "A": {"n": 4, "em": 1.0, "f1": 1.0, "answered": 1.0}, "T": {"n": 11, "em": 0.45454545454545453, "f1": 0.45454545454545453, "answered": 1.0}, "E": {"n": 12, "em": 0.25, "f1": 0.25, "answered": 1.0}, "N": {"n": 4, "em": 0.75, "f1": 0.75, "answered": 1.0}, "U": {"n": 7, "em": 1.0, "f1": 1.0, "answered": 0.0}, "P": {"n": 6, "em": 0.0, "f1": 0.0, "answered": 0.0}, "in_scope": {"n": 50, "em": 0.68, "set_p": 0.5263157894736842, "set_r": 0.5263157894736842, "set_f1": 0.5263157894736842, "n_set": 19}, "trace_rate": 0.66, "mean_ms": 0.1621490952391555, "max_ms": 0.6520939999745679}, "noinf_em": {"L1": true, "L2": true, "L3": true, "L4": true, "L5": true, "L6": true, "L7": true, "L8": true, "L9": true, "L10": true, "R1": true, "R2": true, "R3": true, "R4": true, "R5": true, "R6": true, "R7": true, "R8": true, "R9": true, "A1": true, "A2": true, "A3": true, "A4": true, "T1": false, "T2": false, "T3": false, "T4": false, "T5": false, "T6": true, "T7": true, "T8": true, "T9": true, "T10": false, "T11": true, "E1": false, "E2": true, "E3": false, "E4": false, "E5": false, "E6": false, "E7": false, "E8": false, "E9": false, "E10": true, "E11": true, "E12": false, "N1": true, "N2": true, "N3": false, "N4": true, "U1": true, "U2": true, "U3": true, "U4": true, "U5": true, "U6": true, "U7": true, "P1": false, "P2": false, "P3": false, "P4": false, "P5": false, "P6": false}, "scalability": [{"courses": 50, "base": 280, "derived": 2244, "seconds": 0.11337709700001142, "lookup_us": 11.333000031754636}, {"courses": 100, "base": 572, "derived": 6989, "seconds": 0.49817145999998047, "lookup_us": 41.89999998516214}, {"courses": 200, "base": 1156, "derived": 32341, "seconds": 2.7267172319999986, "lookup_us": 51.708000000871834}, {"courses": 400, "base": 2316, "derived": 163807, "seconds": 28.079007287000024, "lookup_us": 137.80899996618245}], "consistency": [22, 22]};
+const SAMPLE_DOC = "# B.Tech CSE Course Catalog (simulated sample document used as input to the QA system)\n# Format: blocks separated by blank lines. Each block starts with COURSE:, STUDENT: or POLICY:\n# and continues with KEY: value lines. Lines starting with '#' are comments.\n\nCOURSE: CSE101\nTITLE: Programming Fundamentals\nCREDITS: 4\nSEMESTER: 1\nTYPE: Core\nINSTRUCTOR: Dr. Meera Iyer\nPREREQUISITES: none\nROOM: A101\n\nCOURSE: MAT101\nTITLE: Engineering Mathematics I\nCREDITS: 4\nSEMESTER: 1\nTYPE: Core\nINSTRUCTOR: Dr. Ravi Kulkarni\nPREREQUISITES: none\nROOM: A102\n\nCOURSE: PHY101\nTITLE: Engineering Physics\nCREDITS: 3\nSEMESTER: 1\nTYPE: Core\nINSTRUCTOR: Dr. Sunita Rao\nPREREQUISITES: none\nROOM: B101\n\nCOURSE: CSE102\nTITLE: Data Structures\nCREDITS: 4\nSEMESTER: 2\nTYPE: Core\nINSTRUCTOR: Dr. Meera Iyer\nPREREQUISITES: CSE101\nROOM: A103\n\nCOURSE: MAT102\nTITLE: Discrete Mathematics\nCREDITS: 3\nSEMESTER: 2\nTYPE: Core\nINSTRUCTOR: Dr. Ravi Kulkarni\nPREREQUISITES: MAT101\nROOM: A104\n\nCOURSE: CSE103\nTITLE: Digital Logic Design\nCREDITS: 3\nSEMESTER: 2\nTYPE: Core\nINSTRUCTOR: Dr. Sunita Rao\nPREREQUISITES: PHY101\nROOM: B102\n\nCOURSE: CSE201\nTITLE: Algorithms\nCREDITS: 4\nSEMESTER: 3\nTYPE: Core\nINSTRUCTOR: Prof. Arjun Menon\nPREREQUISITES: CSE102, MAT102\nROOM: A201\n\nCOURSE: AID201A\nTITLE: Artificial Intelligence\nCREDITS: 4\nSEMESTER: 3\nTYPE: Core\nINSTRUCTOR: Dr. Kavya Shetty\nPREREQUISITES: CSE102, MAT102\nROOM: A202\n\nCOURSE: CSE202\nTITLE: Computer Organization\nCREDITS: 3\nSEMESTER: 3\nTYPE: Core\nINSTRUCTOR: Dr. Sunita Rao\nPREREQUISITES: CSE103\nROOM: B201\n\nCOURSE: CSE203\nTITLE: Database Systems\nCREDITS: 4\nSEMESTER: 3\nTYPE: Core\nINSTRUCTOR: Prof. Imran Khan\nPREREQUISITES: CSE102\nROOM: A203\n\nCOURSE: MAT201\nTITLE: Probability and Statistics\nCREDITS: 3\nSEMESTER: 3\nTYPE: Core\nINSTRUCTOR: Dr. Ravi Kulkarni\nPREREQUISITES: MAT101\nROOM: A204\n\nCOURSE: CSE204\nTITLE: Operating Systems\nCREDITS: 4\nSEMESTER: 4\nTYPE: Core\nINSTRUCTOR: Dr. Lakshmi Narayan\nPREREQUISITES: CSE202, CSE102\nROOM: A301\n\nCOURSE: CSE205\nTITLE: Computer Networks\nCREDITS: 3\nSEMESTER: 4\nTYPE: Core\nINSTRUCTOR: Dr. Lakshmi Narayan\nPREREQUISITES: CSE202\nROOM: A302\n\nCOURSE: AID202\nTITLE: Machine Learning\nCREDITS: 4\nSEMESTER: 4\nTYPE: Core\nINSTRUCTOR: Dr. Kavya Shetty\nPREREQUISITES: AID201A, MAT201\nROOM: A303\n\nCOURSE: CSE206\nTITLE: Software Engineering\nCREDITS: 3\nSEMESTER: 4\nTYPE: Core\nINSTRUCTOR: Prof. Imran Khan\nPREREQUISITES: CSE203\nROOM: A304\n\nCOURSE: CSE301\nTITLE: Compiler Design\nCREDITS: 4\nSEMESTER: 5\nTYPE: Core\nINSTRUCTOR: Prof. Arjun Menon\nPREREQUISITES: CSE201, CSE204\nROOM: B301\n\nCOURSE: AID301\nTITLE: Deep Learning\nCREDITS: 4\nSEMESTER: 5\nTYPE: Elective\nINSTRUCTOR: Dr. Kavya Shetty\nPREREQUISITES: AID202\nROOM: B302\n\nCOURSE: CSE302\nTITLE: Cloud Computing\nCREDITS: 3\nSEMESTER: 5\nTYPE: Elective\nINSTRUCTOR: Dr. Lakshmi Narayan\nPREREQUISITES: CSE205, CSE204\nROOM: B303\n\nCOURSE: CSE303\nTITLE: Information Security\nCREDITS: 3\nSEMESTER: 5\nTYPE: Elective\nINSTRUCTOR: Prof. Deepa Nair\nPREREQUISITES: CSE205\nROOM: B304\n\nCOURSE: AID302\nTITLE: Computer Vision\nCREDITS: 4\nSEMESTER: 6\nTYPE: Elective\nINSTRUCTOR: Dr. Kavya Shetty\nPREREQUISITES: AID301\nROOM: C101\n\nCOURSE: CSE304\nTITLE: Distributed Systems\nCREDITS: 4\nSEMESTER: 6\nTYPE: Elective\nINSTRUCTOR: Prof. Deepa Nair\nPREREQUISITES: CSE302\nROOM: C102\n\nCOURSE: CSE305\nTITLE: Big Data Analytics\nCREDITS: 3\nSEMESTER: 6\nTYPE: Elective\nINSTRUCTOR: Prof. Imran Khan\nPREREQUISITES: CSE203, AID202\nROOM: C103\n\nSTUDENT: S001\nNAME: Asha Verma\nCOMPLETED: CSE101, MAT101, PHY101, CSE102, MAT102, CSE103\n\nSTUDENT: S002\nNAME: Bharat Singh\nCOMPLETED: CSE101, MAT101, PHY101, CSE102, MAT102, CSE103, CSE201, AID201A, CSE202, CSE203, MAT201\n\nSTUDENT: S003\nNAME: Chitra Das\nCOMPLETED: CSE101, MAT101, PHY101, CSE102\n\nSTUDENT: S004\nNAME: Dev Patel\nCOMPLETED: CSE101, MAT101, PHY101, CSE102, MAT102, CSE103, AID201A, MAT201\n\nPOLICY: P1\nMAX_CREDITS_PER_SEMESTER: 22\nPASS_MARK: 40\nELIGIBILITY_RULE: A student may register for a course only if the course is not already completed and every direct prerequisite of the course is completed.\n";
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+  for (const kid of kids) n.append(kid);
+  return n;
+};
+const safe = (fn) => { try { return fn(); } catch (e) { return null; } };
+
+let S = null;   // current system: {kb, entities, rep, fired, chainMs, qa}
+let history = [];
+let selectedCourse = null;
+
+/* ---------------- theme ---------------- */
+const root = document.documentElement;
+function setTheme(t) { if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme"); }
+$("theme").addEventListener("click", () => {
+  const dark = root.getAttribute("data-theme") === "dark" || (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+  setTheme(dark ? "light" : "dark");
+});
+
+/* ---------------- build the system from a document ---------------- */
+function build(text) {
+  const b = KBQA.buildKnowledgeBase(text);
+  b.qa = new KBQA.QAEngine(b.kb, b.entities, DATA);
+  S = b;
+  return b;
+}
+
+/* ---------------- routing ---------------- */
+const VIEWS = ["ask", "knowledge", "rules", "evaluation", "about"];
+function route() {
+  const h = (location.hash || "").replace("#", "");
+  const name = VIEWS.includes(h) ? h : "ask";
+  for (const v of VIEWS) $("v-" + v).hidden = v !== name;
+  document.querySelectorAll("#tabs a").forEach((a) => { if (a.getAttribute("href") === "#" + name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+window.addEventListener("hashchange", route);
+
+/* ---------------- ask ---------------- */
+const EXAMPLES = [
+  ["Lookup", ["Who teaches Artificial Intelligence?", "How many credits does Database Systems have?", "Where is Compiler Design held?", "Which courses does Prof. Imran Khan teach?"]],
+  ["Prerequisites", ["What are all the prerequisites of Compiler Design?", "Is Programming Fundamentals a prerequisite of Computer Vision?", "What is the longest prerequisite chain of Computer Vision?", "List all courses that depend on Data Structures."]],
+  ["Students", ["Is Chitra Das eligible for Machine Learning?", "Which courses can Bharat Singh take now?", "What is Chitra Das missing for Machine Learning?", "How many credits does Chitra Das still need to reach Compiler Design?"]],
+  ["Totals", ["What is the total credits in semester 3?", "How many elective courses are there?", "Do AID201A and AID202 have the same instructor?"]],
+  ["Not in the document", ["What is the fee for Data Structures?", "Which professor is in charge of Computer Networks?"]],
+];
+function renderChips() {
+  const box = $("chips"); box.textContent = "";
+  for (const [name, qs] of EXAMPLES) {
+    const g = el("div", { class: "chipgroup" }, el("span", { text: name }));
+    for (const q of qs) {
+      const b = el("button", { class: "chip", type: "button", text: q });
+      b.addEventListener("click", () => { $("q").value = q; ask(q); });
+      g.append(b);
+    }
+    box.append(g);
+  }
+}
+function slotted(str) {
+  const frag = document.createDocumentFragment();
+  let last = 0; const re = /\[([CSI]):([^\]]+)\]/g; let m;
+  while ((m = re.exec(str))) {
+    if (m.index > last) frag.append(str.slice(last, m.index));
+    frag.append(el("span", { class: "slot " + m[1], text: m[0] }));
+    last = m.index + m[0].length;
+  }
+  if (last < str.length) frag.append(str.slice(last));
+  return frag;
+}
+function showAnswer(q, a) {
+  const refused = a.status !== "answered";
+  const pill = a.status === "answered" ? ["ok", "Answered"] : a.status === "no_answer" ? ["warn", "Not in the document"] : ["warn", "Question form not supported"];
+  const box = $("answer"); box.textContent = "";
+  box.append(
+    el("div", { class: "label", text: "Answer" }),
+    el("div", { class: "answer-head" }, el("span", { class: "pill " + pill[0], text: pill[1] }),
+      el("span", { text: a.intent && a.intent !== "none" ? "intent: " + a.intent : "no intent matched" })),
+    el("div", { class: "answer-text" + (refused ? " refused" : ""), text: a.text }));
+  if (a.trace && a.trace.length) {
+    box.append(el("div", {}, el("div", { class: "label", text: "Why this answer" }), el("div", { class: "trace", text: a.trace.join("\n") })));
+  } else if (refused) {
+    box.append(el("p", { style: "color:var(--muted);font-size:14px", text: "The system only reports what is in the knowledge base, so it refuses instead of guessing." }));
+  }
+  const p = a.pipeline, pipe = $("pipe"); pipe.textContent = "";
+  pipe.append(el("h2", { text: "Question processing" }), el("p", { class: "sub", text: "No language model is involved. Each step is a fixed rule." }));
+  const steps = el("div", { class: "steps" });
+  const row = (k, v) => steps.append(el("div", { class: "step" }, el("span", { text: k }), v));
+  row("Original", el("span", { text: q }));
+  row("Normalised", el("span", { class: "mono", text: p.normalised }));
+  row("Entities linked", el("span", {}, slotted(p.slotted)));
+  row("Template", el("span", {}, p.template >= 0 ? el("span", { class: "tag", text: p.intent + " · template " + (p.template + 1) }) : el("span", { class: "tag", text: "no template matched" })));
+  row("Time", el("span", { class: "mono", text: p.ms.toFixed(2) + " ms" }));
+  pipe.append(steps);
+}
+function renderHistory() {
+  const h = $("history"); h.textContent = "";
+  if (!history.length) { h.append(el("p", { class: "ha", text: "Nothing asked yet." })); return; }
+  for (const it of history.slice(0, 6)) {
+    const b = el("button", { type: "button" }, el("span", { class: "hq", text: it.q }), el("span", { class: "ha", text: it.a }));
+    b.addEventListener("click", () => { $("q").value = it.q; ask(it.q); });
+    h.append(b);
+  }
+}
+function ask(q) {
+  q = (q || "").trim(); if (!q) return;
+  const a = S.qa.ask(q);
+  showAnswer(q, a);
+  history = history.filter((x) => x.q !== q); history.unshift({ q, a: a.text });
+  renderHistory();
+}
+$("askform").addEventListener("submit", (e) => { e.preventDefault(); ask($("q").value); });
+
+/* ---------------- knowledge base view ---------------- */
+function renderStats() {
+  const s = $("stats"); s.textContent = "";
+  const tiles = [
+    [S.kb.nBase(), "base facts from the document"], [S.kb.nDerived(), "facts derived by rules"], [S.kb.facts.size, "facts in total"],
+    [S.fired, "rule firings"], [S.chainMs.toFixed(1) + " ms", "forward chaining time"],
+    [S.rep.blocks.COURSE + " / " + S.rep.blocks.STUDENT + " / " + S.rep.blocks.POLICY, "courses / students / policies"]];
+  for (const [v, l] of tiles) s.append(el("div", { class: "stat" }, el("b", { text: String(v) }), el("span", { text: l })));
+}
+function renderMsgs() {
+  const m = $("msgs"); m.textContent = "";
+  if (!S.rep.errors.length && !S.rep.warnings.length) m.append(el("div", { class: "m g", text: "Validation passed: 0 errors, 0 warnings." }));
+  for (const e of S.rep.errors) m.append(el("div", { class: "m e", text: "Error · " + e }));
+  for (const w of S.rep.warnings) m.append(el("div", { class: "m w", text: "Warning · " + w }));
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v); return n; };
+function renderGraph() {
+  const kb = S.kb, svg = $("graph"); svg.textContent = "";
+  const courses = kb.subjects("type", "course");
+  const bySem = new Map();
+  for (const c of courses) { const sem = kb.one(c, "semester") || 0; if (!bySem.has(sem)) bySem.set(sem, []); bySem.get(sem).push(c); }
+  const sems = [...bySem.keys()].sort((a, b) => a - b);
+  const colW = 152, rowH = 40, top = 40, nodeW = 82, nodeH = 26;
+  const maxRows = Math.max(1, ...[...bySem.values()].map((v) => v.length));
+  const W = sems.length * colW + 24, H = top + maxRows * rowH + 16;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const defs = sv("defs");
+  for (const [id, cls] of [["arr", "#7b8794"], ["arrU", "var(--accent)"], ["arrD", "var(--teal)"]]) {
+    const mk = sv("marker", { id, viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "6", markerHeight: "6", orient: "auto" });
+    mk.append(sv("path", { d: "M0,0 L8,4 L0,8 z", fill: cls })); defs.append(mk);
+  }
+  svg.append(defs);
+  const pos = new Map();
+  sems.forEach((sem, i) => {
+    const cs = bySem.get(sem).sort(), x = 12 + i * colW + colW / 2, off = (maxRows - cs.length) * rowH / 2;
+    const lab = sv("text", { x, y: 20, class: "semlabel" }); lab.textContent = sem ? "Semester " + sem : "No semester"; svg.append(lab);
+    cs.forEach((c, j) => pos.set(c, [x, top + off + j * rowH + rowH / 2]));
+  });
+  const up = new Set(selectedCourse ? kb.objects(selectedCourse, "requires_all") : []);
+  const down = new Set(selectedCourse ? kb.objects(selectedCourse, "unlocks_all") : []);
+  const inSel = (c) => c === selectedCourse || up.has(c) || down.has(c);
+  const edges = sv("g");
+  for (const c of courses) for (const p of kb.objects(c, "requires")) {
+    if (!pos.has(c) || !pos.has(p)) continue;
+    const [x1, y1] = pos.get(p), [x2, y2] = pos.get(c);
+    let cls = "edge", mk = "arr";
+    if (selectedCourse) {
+      if ((up.has(p) || p === selectedCourse) && (up.has(c) || c === selectedCourse)) { cls += " up"; mk = "arrU"; }
+      else if ((down.has(c) || c === selectedCourse) && (down.has(p) || p === selectedCourse)) { cls += " down"; mk = "arrD"; }
+      else cls += " dim";
+    }
+    const mx = (x1 + x2) / 2;
+    edges.append(sv("path", { d: `M${x1 + nodeW / 2},${y1} C${mx},${y1} ${mx},${y2} ${x2 - nodeW / 2 - 2},${y2}`, class: cls, "marker-end": `url(#${mk})` }));
+  }
+  svg.append(edges);
+  for (const c of courses) {
+    if (!pos.has(c)) continue;
+    const [x, y] = pos.get(c), type = (kb.one(c, "course_type") || "Core").toLowerCase();
+    let cls = "node " + (type === "elective" ? "elective" : "core");
+    if (selectedCourse) { if (c === selectedCourse) cls += " sel"; else if (up.has(c)) cls += " up"; else if (down.has(c)) cls += " down"; else cls += " dim"; }
+    const g = sv("g", { class: cls, tabindex: "0", role: "button", "aria-label": c + " " + (kb.one(c, "title") || "") });
+    g.append(sv("rect", { x: x - nodeW / 2, y: y - nodeH / 2, width: nodeW, height: nodeH, rx: 5 }));
+    const t = sv("text", { x, y }); t.textContent = c; g.append(t);
+    const pick = () => { selectedCourse = selectedCourse === c ? null : c; renderGraph(); renderCourseInfo(); };
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    svg.append(g);
+  }
+}
+function renderCourseInfo() {
+  const box = $("cinfo"), kb = S.kb, c = selectedCourse; box.textContent = "";
+  if (!c) { box.append(el("span", { style: "color:var(--muted)", text: "Select a course in the graph." })); return; }
+  const list = (arr) => arr.length ? arr.join(", ") : "none";
+  const row = (k, v) => box.append(el("div", { class: "row" }, el("span", { text: k }), el("span", { class: k === "Title" ? "" : "mono", text: v })));
+  box.append(el("div", { style: "font-weight:600", text: c + " · " + (kb.one(c, "title") || "") }));
+  row("Credits", kb.one(c, "credits") + " credits, semester " + kb.one(c, "semester") + ", " + (kb.one(c, "course_type") || "").toLowerCase());
+  row("Instructor", kb.one(c, "taught_by") || "none");
+  row("Direct prerequisites", list(kb.objects(c, "requires")));
+  row("All prerequisites", list(kb.objects(c, "requires_all")));
+  row("Leads to", list(kb.objects(c, "unlocks_all")));
+}
+function renderFacts() {
+  const kb = S.kb, q = $("fsearch").value.trim().toLowerCase(), kind = $("fkind").value, pred = $("fpred").value;
+  const rows = [];
+  for (const [key, f] of kb.facts) {
+    const der = kb.derivation.get(key);
+    if (kind === "base" && der) continue; if (kind === "derived" && !der) continue;
+    if (pred && f[1] !== pred) continue;
+    const text = (f[0] + " " + f[1] + " " + f[2]).toLowerCase();
+    if (q && !text.includes(q)) continue;
+    rows.push([f, der ? der[0] : "line " + kb.source.get(key), !!der]);
+  }
+  const body = $("ftable"); body.textContent = "";
+  for (const [f, origin, der] of rows.slice(0, 120)) {
+    body.append(el("tr", {}, el("td", { class: "fact", text: String(f[0]) }), el("td", { class: "fact", text: f[1] }), el("td", { class: "fact", text: String(f[2]) }),
+      el("td", {}, el("span", { class: "pill " + (der ? "ok" : "info"), text: origin }))));
+  }
+  $("fcount").textContent = rows.length > 120 ? `Showing 120 of ${rows.length} matching facts. Narrow the filter to see the rest.` : `${rows.length} matching facts.`;
+}
+function renderPredSelect() {
+  const sel = $("fpred"), keep = sel.value; sel.textContent = "";
+  sel.append(el("option", { value: "", text: "Any predicate" }));
+  const preds = [...new Set([...S.kb.facts.values()].map((f) => f[1]))].sort();
+  for (const p of preds) sel.append(el("option", { value: p, text: p }));
+  if (preds.includes(keep)) sel.value = keep;
+}
+["fsearch", "fkind", "fpred"].forEach((id) => $(id).addEventListener("input", renderFacts));
+
+/* ---------------- rules view ---------------- */
+const RULE_TEXT = {
+  "R1": "unlocks(Y, X) ← requires(X, Y)",
+  "R2a": "requires_all(X, Z) ← requires(X, Z)",
+  "R2b": "requires_all(X, Z) ← requires(X, Y) ∧ requires_all(Y, Z)",
+  "R3": "unlocks_all(X, Z) ← requires_all(Z, X)",
+  "R4": "same_instructor(A, B) ← taught_by(A, I) ∧ taught_by(B, I) ∧ A ≠ B",
+  "R5": "missing_direct(S, C, P) ← student(S) ∧ requires(C, P) ∧ not completed(S, P)",
+  "R6": "missing_all(S, C, P) ← student(S) ∧ requires_all(C, P) ∧ not completed(S, P)",
+  "R7": "eligible_for(S, C) ← student(S) ∧ course(C) ∧ not completed(S, C) ∧ not missing_direct(S, C, _)",
+};
+function renderRules() {
+  const counts = {}; for (const [, [rule]] of S.kb.derivation) { const id = rule.split(" ")[0]; counts[id] = (counts[id] || 0) + 1; }
+  const box = $("rulelist"); box.textContent = "";
+  for (const r of KBQA.RULES) {
+    const id = r.name.split(" ")[0];
+    box.append(el("div", { class: "rule" }, el("span", { class: "rid", text: id }), el("span", { class: "rdef", text: RULE_TEXT[id] + (r.stratum ? "   [stratum 2]" : "") }), el("span", { class: "rcnt", text: (counts[id] || 0) + " facts" })));
+  }
+}
+
+/* ---------------- evaluation view ---------------- */
+function renderEvaluation() {
+  const sm = DATA.summary, s0 = DATA.summary_no_inference;
+  const tiles = [["50 / 50", "in-scope questions answered exactly"], ["7 / 7", "unanswerable questions refused"], ["0 / 6", "paraphrases outside the templates answered"],
+    ["57 / 63", "overall (90.5%)"], [s0.in_scope.em.toFixed(2), "in-scope accuracy without inference"], [DATA.consistency[0] + " / " + DATA.consistency[1], "closures equal to plain graph search"]];
+  const st = $("evstats"); st.textContent = "";
+  for (const [v, l] of tiles) st.append(el("div", { class: "stat" }, el("b", { text: v }), el("span", { text: l })));
+  const bars = $("bars"); bars.textContent = "";
+  for (const [c, name] of Object.entries(DATA.categories)) {
+    const f = sm[c].em, a = s0[c].em;
+    const mk = (cls, v) => el("div", { class: "bar " + cls, style: `width:${Math.max(v * 100, 0.8)}%` });
+    bars.append(el("div", { class: "barrow" },
+      el("div", { class: "bl" }, name + " ", el("small", { text: "n = " + sm[c].n })),
+      el("div", { class: "track" }, mk("full", f), mk("abl", a)),
+      el("div", { class: "bv" }, el("span", { text: f.toFixed(2) }), el("span", { style: "color:var(--amber)", text: a.toFixed(2) }))));
+  }
+  const sc = $("scal"); sc.textContent = "";
+  for (const r of DATA.scalability) sc.append(el("tr", {}, el("td", { class: "num", text: String(r.courses) }), el("td", { class: "num", text: r.base.toLocaleString("en-US") }),
+    el("td", { class: "num", text: r.derived.toLocaleString("en-US") }), el("td", { class: "num", text: r.seconds.toFixed(2) })));
+}
+function showExpected(t) { return t.gtype === "abstain" ? "refuse" : Array.isArray(t.gold) ? (t.gold.length > 4 ? t.gold.length + " courses" : t.gold.join(", ") || "none") : String(t.gold); }
+function showGot(a) { if (a.status !== "answered") return "refused"; const v = a.value; return Array.isArray(v) ? (v.length > 4 ? v.length + " courses" : v.join(", ") || "none") : String(v); }
+$("run").addEventListener("click", () => {
+  const body = $("runbody"); body.textContent = ""; let ok = 0, inScope = 0, inOk = 0;
+  for (const t of DATA.tests) {
+    const a = S.qa.ask(t.q), good = KBQA.matchesGold(a, t.gtype, t.gold), scope = "LRATEN".includes(t.cat);
+    ok += good; if (scope) { inScope++; inOk += good; }
+    const base = DATA.noinf_em[t.id];
+    body.append(el("tr", {}, el("td", { class: "mono", text: t.id }), el("td", { text: t.q }), el("td", { class: "mono", text: showExpected(t) }), el("td", { class: "mono", text: showGot(a) }),
+      el("td", {}, el("span", { class: "pill " + (good ? "ok" : "bad"), text: good ? "Match" : "Differs" })),
+      el("td", {}, el("span", { class: "pill " + (base ? "ok" : "warn"), text: base ? "Match" : "Differs" }))));
+  }
+  $("runwrap").hidden = false;
+  $("runsum").textContent = `${ok} of ${DATA.tests.length} match the gold answers; ${inOk} of ${inScope} in-scope.`;
+});
+
+/* ---------------- document editing ---------------- */
+function refreshAll() {
+  renderStats(); renderMsgs(); renderPredSelect(); renderFacts(); renderRules();
+  if (selectedCourse && !S.kb.holds(selectedCourse, "type", "course")) selectedCourse = null;
+  renderGraph(); renderCourseInfo();
+}
+$("rebuild").addEventListener("click", () => {
+  const b = safe(() => build($("doc").value));
+  if (!b) { $("msgs").textContent = ""; $("msgs").append(el("div", { class: "m e", text: "The document could not be processed. Check that every line has the form KEY: value." })); return; }
+  refreshAll(); ask($("q").value);
+});
+$("reset").addEventListener("click", () => { $("doc").value = SAMPLE_DOC; build(SAMPLE_DOC); refreshAll(); ask($("q").value); });
+
+/* ---------------- upload a source document to the project workspace ---------------- */
+$("uploadFile").addEventListener("click", async () => {
+  const picker = $("filePicker"), message = $("uploadMsg"), file = picker.files && picker.files[0];
+  message.textContent = "";
+  if (!file) { message.append(el("div", { class: "m e", text: "Please choose a .txt or .md file first." })); return; }
+  const button = $("uploadFile"); button.disabled = true; button.textContent = "Uploading…";
+  try {
+    const form = new FormData(); form.append("file", file);
+    const response = await fetch("/upload", { method: "POST", body: form });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Upload failed.");
+    $("doc").value = result.content;
+    const b = safe(() => build(result.content));
+    if (!b) throw new Error("The file was saved, but its content could not be parsed.");
+    refreshAll(); ask($("q").value);
+    message.append(el("div", { class: "m ok", text: `${result.filename} uploaded and saved to ${result.path}. Knowledge base rebuilt.` }));
+  } catch (error) {
+    message.append(el("div", { class: "m e", text: error.message + " Start the website using: python server.py" }));
+  } finally { button.disabled = false; button.textContent = "Upload to workspace"; }
+});
+
+/* ---------------- start ---------------- */
+$("doc").value = SAMPLE_DOC;
+build(SAMPLE_DOC);
+renderChips(); renderEvaluation(); refreshAll(); renderHistory();
+route();
+ask($("q").value);
+</script>
+
+<style>
+.profile-overlay[hidden]{display:none}.profile-overlay{position:fixed;inset:0;z-index:100;background:rgba(3,10,20,.78);display:grid;place-items:center;padding:18px}
+.profile-dialog{width:min(460px,100%);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 20px 70px #0008}
+.profile-dialog h2{font-size:22px;margin-bottom:6px}.profile-dialog p{color:var(--muted);margin-bottom:18px}
+.profile-dialog label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+.profile-dialog input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.profile-dialog .btn{margin-top:18px;width:100%}.profile-error{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+</style>
+<div class="profile-overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+  <form class="profile-dialog" id="profileForm">
+    <h2 id="profileTitle">Enter your details</h2>
+    <p>Your name and register number will be displayed on the website. You can edit them anytime.</p>
+    <label for="studentName">Your name</label>
+    <input id="studentName" type="text" placeholder="Enter your full name" autocomplete="name" required>
+    <label for="studentReg">Register number</label>
+    <input id="studentReg" type="text" placeholder="Enter your register number" required>
+    <div class="profile-error" id="profileError" aria-live="polite"></div>
+    <button class="btn" type="submit">Save and continue</button>
+  </form>
+</div>
+<script>
+(() => {
+  const overlay = document.getElementById("profileOverlay");
+  const form = document.getElementById("profileForm");
+  const nameInput = document.getElementById("studentName");
+  const regInput = document.getElementById("studentReg");
+  const error = document.getElementById("profileError");
+  const nameEl = document.getElementById("profileName");
+  const regEl = document.getElementById("profileReg");
+  const footer = document.getElementById("footerProfile");
+  const edit = document.getElementById("editProfile");
+  const KEY = "courseCatalogStudentProfile";
+  function readProfile() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); }
+    catch (_) { return null; }
+  }
+  function displayProfile(profile) {
+    nameEl.textContent = profile.name;
+    regEl.textContent = profile.reg;
+    footer.textContent = profile.name + " · " + profile.reg;
+  }
+  function openEditor() {
+    const profile = readProfile();
+    nameInput.value = profile ? profile.name : "";
+    regInput.value = profile ? profile.reg : "";
+    error.textContent = "";
+    overlay.hidden = false;
+    nameInput.focus();
+  }
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const profile = {name:nameInput.value.trim(), reg:regInput.value.trim()};
+    if (!profile.name || !profile.reg) {
+      error.textContent = "Please enter both your name and register number.";
+      return;
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(profile)); }
+    catch (_) { error.textContent = "Could not save details in this browser. Please enable site storage."; return; }
+    displayProfile(profile);
+    overlay.hidden = true;
+  });
+  edit.addEventListener("click", openEditor);
+  const saved = readProfile();
+  if (saved && saved.name && saved.reg) {
+    displayProfile(saved);
+    overlay.hidden = true;
+  } else {
+    overlay.hidden = false;
+    nameInput.focus();
+  }
+})();
+</script>

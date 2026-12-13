@@ -1,0 +1,78 @@
+"""Evaluation question set. Gold answers were derived by hand from data/course_catalog.txt
+(independently of the code). type: 'set' | 'scalar' | 'abstain'."""
+S = lambda *x: sorted(x)
+TESTS = [
+ # ---- L : direct lookup ----
+ ("L1","L","Who teaches Artificial Intelligence?","scalar","Dr. Kavya Shetty"),
+ ("L2","L","How many credits does Database Systems have?","scalar",4),
+ ("L3","L","In which semester is Big Data Analytics offered?","scalar",6),
+ ("L4","L","Where is Compiler Design held?","scalar","B301"),
+ ("L5","L","Is Deep Learning core or elective?","scalar","Elective"),
+ ("L6","L","What are the prerequisites of Algorithms?","set",S("CSE102","MAT102")),
+ ("L7","L","What are the prerequisites of Programming Fundamentals?","set",[]),
+ ("L8","L","Which courses does Dr. Kavya Shetty teach?","set",S("AID201A","AID202","AID301","AID302")),
+ ("L9","L","What is the maximum credits per semester?","scalar",22),
+ ("L10","L","Has Asha Verma completed Data Structures?","scalar",True),
+ # ---- R : relational retrieval ----
+ ("R1","R","Which courses are in semester 4?","set",S("CSE204","CSE205","AID202","CSE206")),
+ ("R2","R","Which courses require Data Structures?","set",S("CSE201","AID201A","CSE203","CSE204")),
+ ("R3","R","What does Machine Learning unlock?","set",S("AID301","CSE305")),
+ ("R4","R","List all elective courses.","set",S("AID301","CSE302","CSE303","AID302","CSE304","CSE305")),
+ ("R5","R","Which courses have 3 credits?","set",S("PHY101","MAT102","CSE103","CSE202","MAT201","CSE205","CSE206","CSE302","CSE303","CSE305")),
+ ("R6","R","Is Operating Systems a core course?","scalar",True),
+ ("R7","R","Is Cloud Computing a core course?","scalar",False),
+ ("R8","R","Has Chitra Das completed Discrete Mathematics?","scalar",False),
+ ("R9","R","Which courses does Prof. Deepa Nair teach?","set",S("CSE303","CSE304")),
+ # ---- A : aggregation ----
+ ("A1","A","What is the total credits in semester 3?","scalar",18),
+ ("A2","A","How many credits are there in semester 6?","scalar",11),
+ ("A3","A","How many elective courses are there?","scalar",6),
+ ("A4","A","What is the total credits in semester 1?","scalar",11),
+ # ---- T : transitive inference and search ----
+ ("T1","T","What are all the prerequisites of Compiler Design?","set",S("CSE201","CSE204","CSE102","MAT102","CSE101","MAT101","CSE202","CSE103","PHY101")),
+ ("T2","T","List all prerequisites of Computer Vision.","set",S("AID301","AID202","AID201A","MAT201","CSE102","MAT102","CSE101","MAT101")),
+ ("T3","T","Which courses does Artificial Intelligence eventually unlock?","set",S("AID202","AID301","AID302","CSE305")),
+ ("T4","T","List all courses that depend on Data Structures.","set",S("CSE201","AID201A","CSE203","CSE204","CSE301","AID202","CSE206","CSE305","CSE302","AID301","AID302","CSE304")),
+ ("T5","T","Is Programming Fundamentals a prerequisite of Computer Vision?","scalar",True),
+ ("T6","T","Is Engineering Physics a prerequisite of Artificial Intelligence?","scalar",False),
+ ("T7","T","Is Database Systems a prerequisite of Compiler Design?","scalar",False),
+ ("T8","T","What is the longest prerequisite chain of Distributed Systems?","scalar",5),
+ ("T9","T","What is the longest prerequisite chain of Compiler Design?","scalar",4),
+ ("T10","T","Do AID201A and AID202 have the same instructor?","scalar",True),
+ ("T11","T","Do Programming Fundamentals and Algorithms have the same instructor?","scalar",False),
+ # ---- E : eligibility reasoning (rules + negation as failure) ----
+ ("E1","E","Is Asha Verma eligible for Algorithms?","scalar",True),
+ ("E2","E","Is Chitra Das eligible for Artificial Intelligence?","scalar",False),
+ ("E3","E","Which courses can Bharat Singh take now?","set",S("CSE204","CSE205","AID202","CSE206")),
+ ("E4","E","Which courses can Chitra Das take now?","set",S("MAT102","CSE103","CSE203","MAT201")),
+ ("E5","E","Which direct prerequisites is Dev Patel missing for Operating Systems?","set",S("CSE202")),
+ ("E6","E","What is Chitra Das missing for Machine Learning?","set",S("AID201A","MAT201","MAT102")),
+ ("E7","E","How many credits does Chitra Das still need to reach Compiler Design?","scalar",21),
+ ("E8","E","How many credits does Asha Verma need to reach Computer Vision?","scalar",19),
+ ("E9","E","Can Dev Patel take Machine Learning?","scalar",True),
+ ("E10","E","Is Bharat Singh eligible for Data Structures?","scalar",False),
+ ("E11","E","Can Asha Verma register for Operating Systems?","scalar",False),
+ ("E12","E","Which courses can Dev Patel take now?","set",S("AID202","CSE201","CSE202","CSE203")),
+ # ---- N : surface variation (case, punctuation, aliases) ----
+ ("N1","N","WHO TEACHES aid201a???","scalar","Dr. Kavya Shetty"),
+ ("N2","N","which courses does imran khan teach","set",S("CSE203","CSE206","CSE305")),
+ ("N3","N","Is dev eligible for Algorithms?","scalar",True),
+ ("N4","N","has chitra completed cse102","scalar",True),
+ # ---- U : questions the KB cannot answer (correct behaviour = abstain) ----
+ ("U1","U","Who teaches Quantum Computing?","abstain",None),
+ ("U2","U","What is the fee for Data Structures?","abstain",None),
+ ("U3","U","Which courses are in semester 9?","abstain",None),
+ ("U4","U","How many credits are there in semester 8?","abstain",None),
+ ("U5","U","What is the room of Dr. Meera Iyer?","abstain",None),
+ ("U6","U","Is Asha Verma eligible for Quantum Computing?","abstain",None),
+ ("U7","U","Which courses does Dr. Unknown Person teach?","abstain",None),
+ # ---- P : held-out paraphrases written outside the template grammar ----
+ ("P1","P","Which professor is in charge of Computer Networks?","scalar","Dr. Lakshmi Narayan"),
+ ("P2","P","What should Chitra Das finish before taking Machine Learning?","set",S("AID201A","MAT201","MAT102")),
+ ("P3","P","How heavy is semester 3 in terms of credits?","scalar",18),
+ ("P4","P","Does Bharat Singh qualify for Operating Systems?","scalar",True),
+ ("P5","P","Name the subjects offered in the 5th semester.","set",S("CSE301","AID301","CSE302","CSE303")),
+ ("P6","P","What is the credit value of Cloud Computing?","scalar",3),
+]
+CATEGORIES = {"L":"Direct lookup","R":"Relational retrieval","A":"Aggregation","T":"Transitive inference / search",
+              "E":"Eligibility reasoning","N":"Surface variation","U":"Abstention (unanswerable)","P":"Held-out paraphrases"}
